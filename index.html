@@ -11,12 +11,16 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Creador QR</title>
 <style>
-:root{box-sizing:border-box;color-scheme:light dark;--bg:#f6f7fb;--fg:#111;--mut:#667;--card:#fff;--btn:#2d7fd3;--btnfg:#fff;--line:#dfe3ec;--ok:#16a34a}
+:root{--fuente-titulo:system-ui,-apple-system,sans-serif;box-sizing:border-box;color-scheme:light dark;--bg:#f6f7fb;--fg:#111;--mut:#667;--card:#fff;--btn:#2d7fd3;--btnfg:#fff;--line:#dfe3ec;--ok:#16a34a}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e0f12;--fg:#eee;--mut:#9aa;--card:#1a1c22;--btn:#4aa0ea;--btnfg:#001;--line:#2a2e38}}
 :root[data-theme="dark"]{--bg:#0e0f12;--fg:#eee;--mut:#9aa;--card:#1a1c22;--btn:#4aa0ea;--btnfg:#001;--line:#2a2e38}
 html,body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,sans-serif}
 body{padding:18px 14px 100px;max-width:680px;margin:0 auto}
-h1{font-size:22px;margin:0 0 12px}
+h1{font-size:22px;margin:0 0 12px;font-family:var(--fuente-titulo)}
+h2{font-family:var(--fuente-titulo)}
+@keyframes subir{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.screen:not(.hidden){animation:subir .28s ease-out}
+.selector-fuente{max-width:260px}
 h2{font-size:13px;margin:24px 0 10px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
 label{display:block;font-size:13px;color:var(--mut);margin:10px 0 5px}
 input[type=text],input[type=date],select,textarea{font:inherit;font-size:16px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg);box-sizing:border-box;min-width:0;width:100%}
@@ -30,8 +34,15 @@ textarea{min-height:90px;font-size:14px}
 .fecha select{flex:1;min-width:0;padding:8px 4px;font-size:15px}
 .x{border:none;background:none;color:var(--mut);font-size:18px;padding:4px 8px;cursor:pointer}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
-button{font:inherit;font-size:15px;padding:11px 16px;border:none;border-radius:12px;background:var(--btn);color:var(--btnfg);font-weight:600;cursor:pointer;transition:opacity .15s}
-button:active{opacity:.7}
+button{font:inherit;font-size:15px;padding:11px 16px;border:none;border-radius:12px;background:var(--btn);color:var(--btnfg);font-weight:600;cursor:pointer;transition:transform .12s ease,opacity .15s,background .2s,box-shadow .2s;-webkit-tap-highlight-color:transparent}
+button:hover{box-shadow:0 2px 8px #0002}
+button:active{transform:scale(.96)}
+button:disabled{opacity:.5;cursor:default;transform:none;box-shadow:none}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--btn);box-shadow:0 0 0 3px #2d7fd330}
+.card,.hist,.venta,.kpi{transition:transform .2s ease,border-color .2s,box-shadow .2s}
+.hist:hover,.kpi:hover{transform:translateY(-1px);box-shadow:0 4px 14px #0001}
+.barra i{transition:width .5s ease}
+#card,#qrPreview,#qrLink{transition:opacity .2s}
 button.sec{background:var(--card);color:var(--fg);border:1px solid var(--line)}
 button.peligro{background:transparent;color:#d33;border:1px solid #d338}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
@@ -57,7 +68,9 @@ button.peligro{background:transparent;color:#d33;border:1px solid #d338}
 .barra i{display:block;height:100%;background:var(--btn);border-radius:6px}
 .ganancia{color:var(--ok);font-size:13px}
 nav.tabs{position:fixed;bottom:0;left:0;right:0;display:flex;gap:6px;background:var(--card);border-top:1px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));z-index:5}
-nav.tabs button{flex:1;background:none;color:var(--mut);font-weight:600;font-size:13px;padding:8px 4px;border-radius:10px}
+nav.tabs button{flex:1;background:none;color:var(--mut);font-weight:600;font-size:13px;padding:8px 4px;border-radius:10px;transition:color .2s,background .2s}
+nav.tabs button:hover{box-shadow:none;color:var(--fg)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 nav.tabs button.on{color:var(--btn);background:var(--bg)}
 </style>
 </head>
@@ -171,6 +184,14 @@ nav.tabs button.on{color:var(--btn);background:var(--bg)}
 <div class="card" id="barrasMes"></div>
 <h2>Top clientes</h2>
 <div id="topClientes"></div>
+<h2>Apariencia</h2>
+<label for="fuente">Tipografía de los títulos</label>
+<select id="fuente" class="selector-fuente">
+  <option value="sistema">Sistema (por defecto)</option>
+  <option value="clasica">Clásica</option>
+  <option value="redonda">Redonda</option>
+  <option value="maquina">Máquina</option>
+</select>
 </div>
 
 <nav class="tabs">
@@ -2688,6 +2709,7 @@ function renderHistorial() {
     row.className = 'hist' + (h.id === work.entryId ? ' act' : '');
     const img = document.createElement('img');
     img.alt = '';
+    img.loading = 'lazy';
     if (h.imagen) img.src = h.imagen; else img.style.visibility = 'hidden';
     const info = document.createElement('div');
     const t1 = document.createElement('div');
@@ -2772,7 +2794,17 @@ function incUso() {
   if (h) { h.usos = (h.usos || 0) + 1; saveStore(); renderHistorial(); }
 }
 
+let guardando = false;
 async function guardar() {
+  if (guardando) return false;
+  guardando = true;
+  $('guardar').disabled = true;
+  $('guardarSig').disabled = true;
+  try { return await guardarInterno(); }
+  finally { guardando = false; $('guardar').disabled = false; $('guardarSig').disabled = false; }
+}
+
+async function guardarInterno() {
   syncAuto();
   const snap = work.campos.map(c => ({ ...c }));
   let entry = work.entryId ? store.historial.find(h => h.id === work.entryId) : null;
@@ -3333,7 +3365,23 @@ $('vWa').onblur = () => {
   if (prev) $('vCliente').value = prev.cliente;
 };
 
+// ---------- Tipografía ----------
+const FUENTES = {
+  sistema: 'system-ui, -apple-system, sans-serif',
+  clasica: 'Georgia, "Times New Roman", serif',
+  redonda: 'ui-rounded, "Arial Rounded MT Bold", system-ui, sans-serif',
+  maquina: 'ui-monospace, Menlo, Consolas, monospace'
+};
+function aplicarFuente(k) {
+  const clave = FUENTES[k] ? k : 'sistema';
+  document.documentElement.style.setProperty('--fuente-titulo', FUENTES[clave]);
+  $('fuente').value = clave;
+  try { localStorage.setItem('qr-fuente', clave); } catch (e) {}
+}
+$('fuente').onchange = e => aplicarFuente(e.target.value);
+
 // ---------- Arranque extra ----------
+aplicarFuente(localStorage.getItem('qr-fuente') || 'sistema');
 $('vFecha').value = isoDia(new Date());
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 
