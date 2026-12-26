@@ -16,16 +16,21 @@
 :root[data-theme="dark"]{--bg:#0e0f12;--fg:#eee;--mut:#9aa;--card:#1a1c22;--btn:#4aa0ea;--btnfg:#001;--line:#2a2e38}
 html,body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,sans-serif}
 body{padding:18px 14px 100px;max-width:680px;margin:0 auto}
-h1{font-size:22px;margin:0 0 12px;font-family:var(--fuente-titulo)}
-h2{font-family:var(--fuente-titulo)}
-@keyframes subir{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.screen:not(.hidden){animation:subir .28s ease-out}
-.selector-fuente{max-width:260px}
-h2{font-size:13px;margin:24px 0 10px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+h1{font-size:22px;margin:0 0 6px;font-family:var(--fuente-titulo)}
+h2{font-size:13px;margin:24px 0 10px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-family:var(--fuente-titulo)}
+details{margin:12px 0}
+summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);padding:10px 2px;border-bottom:1px solid var(--line);user-select:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:'▾';font-size:16px;transition:transform .2s}
+details:not([open]) summary::after{transform:rotate(-90deg)}
+details > .cont{padding-top:10px}
 label{display:block;font-size:13px;color:var(--mut);margin:10px 0 5px}
 input[type=text],input[type=date],select,textarea{font:inherit;font-size:16px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg);box-sizing:border-box;min-width:0;width:100%}
 input[type=color]{width:56px;height:44px;padding:3px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+input[type=range]{width:100%;accent-color:var(--btn)}
 input:disabled,select:disabled{color:var(--mut);opacity:1}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--btn);box-shadow:0 0 0 3px #2d7fd330}
 textarea{min-height:90px;font-size:14px}
 .row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
 .row .lab{width:34%;min-width:90px}
@@ -34,165 +39,168 @@ textarea{min-height:90px;font-size:14px}
 .fecha select{flex:1;min-width:0;padding:8px 4px;font-size:15px}
 .x{border:none;background:none;color:var(--mut);font-size:18px;padding:4px 8px;cursor:pointer}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
-button{font:inherit;font-size:15px;padding:11px 16px;border:none;border-radius:12px;background:var(--btn);color:var(--btnfg);font-weight:600;cursor:pointer;transition:transform .12s ease,opacity .15s,background .2s,box-shadow .2s;-webkit-tap-highlight-color:transparent}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+button{font:inherit;font-size:15px;padding:11px 16px;border:none;border-radius:12px;background:var(--btn);color:var(--btnfg);font-weight:600;cursor:pointer;transition:transform .12s ease,opacity .15s,box-shadow .2s;-webkit-tap-highlight-color:transparent}
 button:hover{box-shadow:0 2px 8px #0002}
 button:active{transform:scale(.96)}
 button:disabled{opacity:.5;cursor:default;transform:none;box-shadow:none}
-input:focus,select:focus,textarea:focus{outline:none;border-color:var(--btn);box-shadow:0 0 0 3px #2d7fd330}
-.card,.hist,.venta,.kpi{transition:transform .2s ease,border-color .2s,box-shadow .2s}
-.hist:hover,.kpi:hover{transform:translateY(-1px);box-shadow:0 4px 14px #0001}
-.barra i{transition:width .5s ease}
-#card,#qrPreview,#qrLink{transition:opacity .2s}
 button.sec{background:var(--card);color:var(--fg);border:1px solid var(--line)}
 button.peligro{background:transparent;color:#d33;border:1px solid #d338}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-#msg,#estado,#vMsg{font-size:14px;color:var(--mut);margin:8px 0;min-height:1.2em}
+#msg,#estado,#vMsg,#cargaMsg{font-size:14px;color:var(--mut);margin:8px 0;min-height:1.2em}
 #card{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:12px;background:#fff;box-shadow:0 2px 12px #0002}
-#qrPreview,#qrLink{display:block;width:min(100%,300px);height:auto;margin:12px auto 0;background:#fff;padding:10px;border-radius:12px;box-sizing:border-box}
 #hidden{position:absolute;left:-9999px;top:0}
 .hidden{display:none!important}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 10px}
-.grid3 button{padding:12px 0}
-.card input[type=range]{width:100%;accent-color:var(--btn)}
-.hist{display:flex;gap:10px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:14px;margin-bottom:8px;cursor:pointer;background:var(--card)}
+.rec{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:10px}
+.recfila{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.recfila select{flex:1;min-width:110px;padding:8px}
+.mover{display:flex;gap:4px}
+.mover button{padding:6px 10px}
+.hist{display:flex;gap:10px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:14px;margin-bottom:8px;cursor:pointer;background:var(--card);transition:transform .2s,border-color .2s,box-shadow .2s}
+.hist:hover{transform:translateY(-1px);box-shadow:0 4px 14px #0001}
 .hist.act{border-color:var(--btn)}
-.hist:hover{border-color:var(--btn)}
 .hist img{width:64px;height:auto;border:1px solid var(--line);border-radius:6px;background:#fff;flex:none}
 .del{margin-left:auto;background:none;color:#d33;padding:6px 10px;font-size:13px;border:1px solid #d338;border-radius:10px}
 .resumen{font-size:13px;color:var(--mut);margin:6px 0 10px}
 .venta{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.ganancia{color:var(--ok);font-size:13px}
 .kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;transition:transform .2s,box-shadow .2s}
+.kpi:hover{transform:translateY(-1px);box-shadow:0 4px 14px #0001}
 .kpi span{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
 .kpi b{display:block;font-size:20px;margin:4px 0;color:var(--ok)}
 .kpi div{font-size:13px;color:var(--mut)}
 .barra{height:10px;background:var(--line);border-radius:6px;overflow:hidden}
-.barra i{display:block;height:100%;background:var(--btn);border-radius:6px}
-.ganancia{color:var(--ok);font-size:13px}
+.barra i{display:block;height:100%;background:var(--btn);border-radius:6px;transition:width .5s ease}
+.selector-fuente{max-width:260px}
+@keyframes subir{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.screen:not(.hidden){animation:subir .28s ease-out}
 nav.tabs{position:fixed;bottom:0;left:0;right:0;display:flex;gap:6px;background:var(--card);border-top:1px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));z-index:5}
 nav.tabs button{flex:1;background:none;color:var(--mut);font-weight:600;font-size:13px;padding:8px 4px;border-radius:10px;transition:color .2s,background .2s}
 nav.tabs button:hover{box-shadow:none;color:var(--fg)}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 nav.tabs button.on{color:var(--btn);background:var(--bg)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<div class="top"><h1>Creador QR</h1><button class="sec" id="tema"></button></div>
 
 <div id="sec-cert" class="screen">
-<h1>Certificados</h1>
-<h2>Plantilla</h2>
-<select id="tpl"></select>
-<label for="tplName">Nombre para guardar la plantilla</label>
-<input type="text" id="tplName" placeholder="Ej: RTO, Presupuesto">
-<div class="btns">
-  <button class="sec" id="guardarPlantilla">Guardar plantilla</button>
-  <button class="peligro" id="borrar">Borrar plantilla</button>
-</div>
 
-<h2>Certificado</h2>
-<div id="estado"></div>
-<div class="btns">
-  <button id="guardar">Guardar</button>
-  <button class="sec" id="guardarSig">Guardar y siguiente</button>
-  <button class="sec" id="nuevo">Nuevo</button>
-  <button class="sec" id="duplicar">Duplicar como nuevo</button>
-</div>
-
-<h2>Barra de arriba</h2>
-<div class="row">
-  <input type="color" id="barColor" value="#9ad4f5">
-  <input type="text" id="barText" placeholder="Texto de la barra (opcional)">
-</div>
-
-<h2>Carga rápida</h2>
-<div class="card">
-  <label for="cargaTexto">Pegá los datos, uno por renglón (CLAVE: VALOR)</label>
-  <textarea id="cargaTexto" placeholder="NOMBRE: Pepito&#10;DNI: 12345678&#10;DOMINIO: AB123CD"></textarea>
-  <div class="btns"><button id="transferir">Transferir datos</button></div>
-  <div id="cargaMsg" class="meta"></div>
-</div>
-
-<h2>Campos</h2>
-<div id="rows"></div>
-<div class="btns"><button class="sec" id="agregar">+ Agregar recuadro</button></div>
-
-<h2>Imagen</h2>
-<input type="file" id="file" accept="image/*">
-
-<h2>Fondo o marca de agua</h2>
-<input type="file" id="fondoFile" accept="image/*">
-<div id="marcaCtrl" class="card">
-  <label for="mTexto">Marca de agua con texto</label>
-  <input type="text" id="mTexto" placeholder="Ej: CONFIDENCIAL, MUESTRA, tu nombre">
-  <label for="mModo">Modo</label>
-  <select id="mModo">
-    <option value="grande">Grande, cruzada</option>
-    <option value="repetida">Repetida, en toda la imagen</option>
-  </select>
-  <label for="mGiro">Inclinación</label>
-  <input type="range" id="mGiro" min="-90" max="90" value="-30">
-  <label for="mOpac">Transparencia (más alto = más visible)</label>
-  <input type="range" id="mOpac" min="1" max="60" value="14">
-  <div class="btns"><button class="peligro" id="mQuitar">Quitar marca de texto</button></div>
-</div>
-<div id="fondoCtrl" class="card hidden">
-  <label for="fEscala">Tamaño</label>
-  <input type="range" id="fEscala" min="20" max="300" value="100">
-  <label for="fGiro">Girar</label>
-  <input type="range" id="fGiro" min="-180" max="180" value="0">
-  <label for="fOpac">Transparencia (más alto = más visible)</label>
-  <input type="range" id="fOpac" min="0" max="100" value="60">
-  <label>Mover</label>
-  <div class="grid3">
-    <span></span><button class="sec" data-dy="-10">↑</button><span></span>
-    <button class="sec" data-dx="-10">←</button><button class="sec" id="fCentro">Centrar</button><button class="sec" data-dx="10">→</button>
-    <span></span><button class="sec" data-dy="10">↓</button><span></span>
+<details open><summary>Certificado</summary><div class="cont">
+  <div id="estado"></div>
+  <div class="btns">
+    <button id="guardar">Guardar</button>
+    <button class="sec" id="guardarSig">Guardar y siguiente</button>
+    <button class="sec" id="nuevo">Nuevo</button>
+    <button class="sec" id="duplicar">Duplicar como nuevo</button>
   </div>
-  <div class="btns"><button class="peligro" id="fQuitar">Quitar fondo</button></div>
-</div>
+</div></details>
 
-<h2>Salida</h2>
-<label for="mode">Qué lleva el QR</label>
-<select id="mode">
-  <option value="texto" selected>El texto de los recuadros (QR chiquito dentro de la imagen)</option>
-  <option value="imagen">La imagen completa (QR aparte)</option>
-</select>
-<div id="msg"></div>
-<canvas id="card" width="600" height="400"></canvas>
-<img id="qrPreview" alt="QR" style="display:none">
-<div class="btns"><button class="sec" id="verTexto">Ver texto del QR</button></div>
-<div id="bloqueTexto" class="hidden"><textarea id="txtQR" readonly></textarea></div>
-<div class="btns">
-  <button id="dlQR">Descargar QR</button>
-  <button class="sec" id="dlImg">Descargar imagen</button>
-  <button class="sec" id="copiar">Copiar texto</button>
-</div>
+<details open><summary>Carga rápida</summary><div class="cont">
+  <div class="card">
+    <label for="cargaTexto">Pegá los datos, uno por renglón (CLAVE: VALOR)</label>
+    <textarea id="cargaTexto" placeholder="NOMBRE: Pepito&#10;DNI: 12345678&#10;DOMINIO: AB123CD"></textarea>
+    <div class="btns"><button id="transferir">Transferir datos</button></div>
+    <div id="cargaMsg"></div>
+  </div>
+</div></details>
 
-<h2>Historial</h2>
-<input type="text" id="buscar" placeholder="Buscar por número, nombre, patente...">
-<div id="resumen" class="resumen"></div>
-<div class="btns">
-  <button class="sec" id="anterior">← Anterior</button>
-  <button class="sec" id="siguiente">Siguiente →</button>
-</div>
-<div id="historial"></div>
+<details open><summary>Datos</summary><div class="cont">
+  <div class="btns">
+    <button class="sec" id="fechaHoy">Fecha de hoy (vence en 1 año)</button>
+    <button class="sec" id="agregar">+ Agregar recuadro</button>
+  </div>
+  <div id="rows"></div>
+</div></details>
 
-<h2>Link y QR de la imagen</h2>
-<label for="linkImg">Pegá el link de la imagen (Catbox)</label>
-<input type="text" id="linkImg" placeholder="https://files.catbox.moe/...">
-<div class="btns">
-  <button id="generarLink">Generar QR del link</button>
-  <button class="sec" id="dlQrLink">Descargar QR del link</button>
-</div>
-<img id="qrLink" alt="QR del link" style="display:none">
+<details open><summary>Barra de arriba</summary><div class="cont">
+  <div class="row">
+    <input type="color" id="barColor" value="#00aeef">
+    <input type="text" id="barText" placeholder="Texto de la barra (opcional)">
+  </div>
+</div></details>
 
-<h2>Copia de seguridad</h2>
-<div class="btns">
-  <button class="sec" id="exportar">Exportar copia</button>
-  <button class="sec" id="btnImportar">Importar copia</button>
-</div>
-<input type="file" id="importar" accept="application/json" class="hidden">
+<details open><summary>Foto</summary><div class="cont">
+  <input type="file" id="file" accept="image/*">
+</div></details>
+
+<details open><summary>Marca de agua</summary><div class="cont">
+  <div class="card">
+    <label for="mModo">Estilo</label>
+    <select id="mModo">
+      <option value="grande">Grande, cruzada</option>
+      <option value="repetida">Repetida en toda la imagen</option>
+      <option value="esquinas">En las cuatro esquinas</option>
+      <option value="filas">Filas espaciadas</option>
+    </select>
+    <label for="mLinea1">Línea 1</label>
+    <input type="text" id="mLinea1" placeholder="Ej: CONFIDENCIAL">
+    <label for="mLinea2">Línea 2 (opcional, va debajo de la 1)</label>
+    <input type="text" id="mLinea2" placeholder="Ej: MUESTRA">
+    <label for="mGiro">Inclinación</label>
+    <input type="range" id="mGiro" min="-90" max="90" value="-30">
+    <label for="mOpac">Transparencia (más alto = más visible)</label>
+    <input type="range" id="mOpac" min="1" max="60" value="14">
+    <div class="btns">
+      <button class="sec" id="mFijar">Fijar esta marca</button>
+      <button class="sec" id="mQuitarFijada">Quitar marca fijada</button>
+      <button class="peligro" id="mQuitar">Quitar marca</button>
+    </div>
+  </div>
+</div></details>
+
+<details open><summary>Recuadros verdes</summary><div class="cont">
+  <div class="btns"><button class="sec" id="recAgregar">+ Agregar recuadro verde</button></div>
+  <div id="recs"></div>
+</div></details>
+
+<details open><summary>Estilo</summary><div class="cont">
+  <div class="grid2">
+    <div><label for="eGrosor">Grosor del texto</label>
+      <select id="eGrosor">
+        <option value="300">Fina</option>
+        <option value="400">Normal</option>
+        <option value="700">Negrita</option>
+        <option value="900">Extra negrita</option>
+      </select></div>
+    <div><label for="eColor">Color de los recuadros</label>
+      <input type="color" id="eColor" value="#16a34a"></div>
+  </div>
+  <label for="eTamano">Tamaño del texto</label>
+  <input type="range" id="eTamano" min="80" max="130" value="100">
+</div></details>
+
+<details open><summary>Salida</summary><div class="cont">
+  <div id="msg"></div>
+  <canvas id="card" width="600" height="400"></canvas>
+  <div class="btns">
+    <button id="dlImg">Descargar imagen</button>
+    <button class="sec" id="copiar">Copiar texto del QR</button>
+    <button class="sec" id="verTexto">Ver texto del QR</button>
+  </div>
+  <div id="bloqueTexto" class="hidden"><textarea id="txtQR" readonly></textarea></div>
+</div></details>
+
+<details open><summary>Historial</summary><div class="cont">
+  <input type="text" id="buscar" placeholder="Buscar por número, nombre, patente...">
+  <div id="resumen" class="resumen"></div>
+  <div class="btns">
+    <button class="sec" id="anterior">← Anterior</button>
+    <button class="sec" id="siguiente">Siguiente →</button>
+  </div>
+  <div id="historial"></div>
+</div></details>
+
+<details><summary>Copia de seguridad</summary><div class="cont">
+  <div class="btns">
+    <button class="sec" id="exportar">Exportar copia</button>
+    <button class="sec" id="btnImportar">Importar copia</button>
+  </div>
+  <input type="file" id="importar" accept="application/json" class="hidden">
+</div></details>
+
 </div>
 
 <div id="sec-ventas" class="screen hidden">
@@ -2552,78 +2560,89 @@ var qrcode = function() {
 <script>
 const $ = id => document.getElementById(id);
 const KEY = 'qr-creator-v4';
-const BASE_NAME = 'Base predeterminada';
-const RTO_NAME = 'RTO';
 const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
-const BASE = { barColor: '#9ad4f5', barText: '', campos: ['Título'] };
-const RTO = {
-  barColor: '#00AEEF',
-  barText: 'TECNITRANS SAN JUAN SRL',
-  campos: [
-    { label: 'NUMERO DE CERTIFICADO', arriba: true, auto: 'cert' },
-    { label: 'PERSONA', sec: true },
-    { label: 'NOMBRE', ej: 'Pepito' },
-    { label: 'TIPO', ej: 'TITULAR' },
-    { label: 'DOCUMENTO', ej: '00.000.000' },
-    { label: 'DOMICILIO', ej: 'Rawson San Juan', lista: 'localidades' },
-    { label: 'VEHICULO', sec: true },
-    { label: 'PATENTE', ej: 'AA000AA', sinPuntos: true },
-    { label: 'AÑO', ej: '2020', sinPuntos: true },
-    { label: 'MARCA', ej: 'Ej: Volkswagen', lista: 'marcas' },
-    { label: 'MODELO', ej: 'Ej: Gol Trend' },
-    { label: 'EVALUACION', sec: true },
-    { label: 'CENTRO EMISOR', fijo: 'TECNITRANS SAN JUAN SRL' },
-    { label: 'N° DE REGISTRO', auto: 'reg' },
-    { label: 'FECHA DE EMISION', tipo: 'fecha', defecto: '20/12/2026' },
-    { label: 'FECHA DE VENCIMIENTO', tipo: 'fecha', defecto: '20/12/2027' },
-    { label: 'RESULTADO', tipo: 'opciones', opciones: ['APROBADA', 'DESAPROBADA'], defecto: 'APROBADA' }
-  ]
-};
+const RTO_CAMPOS = [
+  { label: 'NUMERO DE CERTIFICADO', arriba: true, auto: 'cert' },
+  { label: 'PERSONA', sec: true },
+  { label: 'NOMBRE', ej: 'Pepito' },
+  { label: 'TIPO', ej: 'TITULAR' },
+  { label: 'DOCUMENTO', ej: '00.000.000' },
+  { label: 'DOMICILIO', ej: 'Rawson San Juan', lista: 'localidades' },
+  { label: 'VEHICULO', sec: true },
+  { label: 'PATENTE', ej: 'AA000AA', sinPuntos: true },
+  { label: 'AÑO', ej: '2020', sinPuntos: true },
+  { label: 'MARCA', ej: 'Ej: Volkswagen', lista: 'marcas' },
+  { label: 'MODELO', ej: 'Ej: Gol Trend' },
+  { label: 'EVALUACION', sec: true },
+  { label: 'CENTRO EMISOR', fijo: 'TECNITRANS SAN JUAN SRL' },
+  { label: 'N° DE REGISTRO', auto: 'reg' },
+  { label: 'FECHA DE EMISION', tipo: 'fecha', defecto: '20/12/2026' },
+  { label: 'FECHA DE VENCIMIENTO', tipo: 'fecha', defecto: '20/12/2027' },
+  { label: 'RESULTADO', tipo: 'opciones', opciones: ['APROBADA', 'DESAPROBADA'], defecto: 'APROBADA' }
+];
 const MARCAS = ['Volkswagen','Renault','Zanella','Chevrolet','Fiat','Ford','Peugeot','Citroën','Toyota','Honda','Yamaha','Motomel','Corven','Gilera','Suzuki','Kawasaki','Hyundai','Nissan','Kia','Mercedes-Benz','Iveco','Scania'];
 const LOCALIDADES = ['San Juan','Chimbas','Rivadavia','Santa Lucía','Rawson','San Martín','Pocito','Caucete','Albardón','Angaco','Calingasta','Iglesia','Jáchal','Ullum','Zonda','Sarmiento','Media Agua','Villa Krause','Barreal','Valle Fértil','Villa Aberastain'].map(n => `${n} (San Juan)`);
-const MAX_QR = 2900, MAX_TEXT = 2900;
-const WIDTHS = [600, 480, 400, 320, 260, 200, 160, 120, 100, 80];
-const QUALS = [0.92, 0.75, 0.55, 0.4, 0.25, 0.12, 0.05];
+const MAX_TEXT = 2900;
 
 const clone = o => JSON.parse(JSON.stringify(o));
 const pad2 = n => String(n).padStart(2, '0');
 const pad3 = n => String(n).padStart(3, '0');
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const quitarAcentos = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const claveNorm = s => quitarAcentos(s).toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+const soloDigitos = s => String(s || '').replace(/\D/g, '');
+const num = s => Number(String(s || '').replace(/\D/g, '')) || 0;
+const fmt = n => '$ ' + Math.round(n).toLocaleString('es-AR');
+const isoDia = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+const fechaTxt = d => `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()}`;
+const ganancia = v => (v.precio || 0) - (v.costo || 0);
+const waLink = d => 'https://wa.me/' + (d.startsWith('54') ? d : '549' + d.replace(/^0/, ''));
+const clave = v => soloDigitos(v.whatsapp) || (v.cliente || '').trim().toLowerCase();
 
+// ---------- Almacenamiento local ----------
 let store = loadStore();
 let work = null;
-let fit = null;
-let token = 0;
-let timer = null;
+let framePend = false;
+let guardando = false;
+let qrMemo = { texto: null, canvas: null };
 
 function loadStore() {
   let s = {};
   try { s = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { s = {}; }
-  s.plantillas = s.plantillas || {};
   s.historial = s.historial || [];
   s.ventas = s.ventas || [];
   s.nextReg = s.nextReg || 91;
-  if (!s.plantillas[BASE_NAME]) s.plantillas[BASE_NAME] = clone(BASE);
-  if (s.rtoVersion !== 5) { s.plantillas[RTO_NAME] = clone(RTO); s.rtoVersion = 5; saveStore(s); }
-  if (!s.plantillas[RTO_NAME]) s.plantillas[RTO_NAME] = clone(RTO);
+  s.estilo = Object.assign({ grosor: '700', tamano: 100, color: '#16a34a' }, s.estilo || {});
   return s;
 }
-function saveStore(s = store) {
-  try { localStorage.setItem(KEY, JSON.stringify(s)); return true; } catch (e) { return false; }
+function saveStore() {
+  try { localStorage.setItem(KEY, JSON.stringify(store)); return true; } catch (e) { return false; }
 }
 
-function setMsg(t) { $('msg').textContent = t; }
-function updateEstado(aviso) {
-  const reg = work.entryId ? work.reg : store.nextReg;
-  const txt = `Registro ${pad3(reg)} · ${work.cert || ''} · ${work.entryId ? 'guardado' : 'sin guardar'}`;
-  $('estado').textContent = aviso ? aviso + ' · ' + txt : txt;
+// ---------- Trabajo actual ----------
+function normalizeCampo(o) {
+  return {
+    label: o.label, value: o.fijo || o.defecto || '', ej: o.ej || '', def: o.label,
+    sec: !!o.sec, arriba: !!o.arriba, sinPuntos: !!o.sinPuntos, fijo: o.fijo || '',
+    auto: o.auto || '', tipo: o.tipo || '', opciones: o.opciones || null, lista: o.lista || ''
+  };
 }
-
 function genCert() {
   const usados = new Set(store.historial.map(h => h.cert));
   let c;
   do { c = 'CNI-QR ' + Math.floor(100000 + Math.random() * 900000); } while (usados.has(c));
   return c;
+}
+function nuevoTrabajo() {
+  return {
+    barColor: '#00AEEF', barText: 'TECNITRANS SAN JUAN SRL',
+    campos: RTO_CAMPOS.map(normalizeCampo),
+    img: null,
+    cert: store.borradorCert || genCert(),
+    reg: null, entryId: null,
+    marca: store.marcaFija ? clone(store.marcaFija) : null,
+    recs: []
+  };
 }
 function syncAuto() {
   work.campos.forEach(c => {
@@ -2631,38 +2650,28 @@ function syncAuto() {
     if (c.auto === 'reg') c.value = pad3(work.reg || store.nextReg);
   });
 }
-
-function normalizeCampo(c) {
-  const o = typeof c === 'string' ? { label: c } : c;
-  return {
-    label: o.label, value: o.fijo || o.defecto || '', ej: o.ej || '', def: o.label,
-    sec: !!o.sec, arriba: !!o.arriba, sinPuntos: !!o.sinPuntos, fijo: o.fijo || '',
-    auto: o.auto || '', tipo: o.tipo || '', opciones: o.opciones || null, lista: o.lista || ''
-  };
+function orderedCampos() {
+  return [...work.campos.filter(c => c.arriba), ...work.campos.filter(c => !c.arriba)];
 }
-function snapshotCampo(c) {
-  const o = { label: c.label, ej: c.ej || '', sec: !!c.sec, arriba: !!c.arriba, sinPuntos: !!c.sinPuntos, fijo: c.fijo || '', auto: c.auto || '', tipo: c.tipo || '', opciones: c.opciones || null, lista: c.lista || '' };
-  if (c.tipo === 'fecha' || c.opciones) o.defecto = c.value;
-  return o;
+function textContent() {
+  const lines = [];
+  if (work.barText.trim()) lines.push(work.barText.trim());
+  orderedCampos().forEach(c => {
+    if (c.sec) return;
+    const v = (c.value || '').trim();
+    if (!v) return;
+    lines.push(c.label.trim() ? c.label.trim() + ': ' + v : v);
+  });
+  return lines.join('\n').toUpperCase();
 }
-function fromTemplate(name) {
-  const exists = !!store.plantillas[name];
-  const t = store.plantillas[exists ? name : BASE_NAME];
-  return {
-    name: exists ? name : BASE_NAME,
-    barColor: t.barColor || BASE.barColor,
-    barText: t.barText || '',
-    campos: t.campos.map(normalizeCampo),
-    img: null, cert: null, reg: null, entryId: null
-  };
+function setMsg(t) { $('msg').textContent = t; }
+function updateEstado(aviso) {
+  const reg = work.entryId ? work.reg : store.nextReg;
+  const txt = `Registro ${pad3(reg)} · ${work.cert || ''} · ${work.entryId ? 'guardado' : 'sin guardar'}`;
+  $('estado').textContent = aviso ? aviso + ' · ' + txt : txt;
 }
 
-function renderTplSelect() {
-  const sel = $('tpl');
-  sel.innerHTML = '';
-  Object.keys(store.plantillas).forEach(n => sel.add(new Option(n, n, false, n === work.name)));
-}
-
+// ---------- Pantalla: campos ----------
 function dateInputs(c) {
   const wrap = document.createElement('div');
   wrap.className = 'fecha';
@@ -2679,7 +2688,6 @@ function dateInputs(c) {
   wrap.append(d, m, a);
   return wrap;
 }
-
 function renderRows() {
   const box = $('rows');
   box.innerHTML = '';
@@ -2692,7 +2700,6 @@ function renderRows() {
     lab.value = c.label;
     lab.oninput = () => { c.label = lab.value; schedule(); };
     row.appendChild(lab);
-
     let el;
     if (c.tipo === 'fecha') {
       el = dateInputs(c);
@@ -2713,14 +2720,12 @@ function renderRows() {
         if (c.fijo || c.sec || c.auto) return;
         let v = el.value;
         if (!c.sinPuntos && /^[\d.]+$/.test(v)) {
-          v = v.replace(/\./g, '');
-          v = v.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+          v = v.replace(/\./g, '').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
         }
         el.value = v; c.value = v; schedule();
       };
     }
     row.appendChild(el);
-
     if (!c.auto) {
       const x = document.createElement('button');
       x.className = 'x'; x.textContent = '✕'; x.title = 'Quitar';
@@ -2731,166 +2736,100 @@ function renderRows() {
   });
 }
 
-function renderResumen() {
-  const hs = store.historial;
-  const apro = hs.filter(h => ((h.campos.find(c => c.label === 'RESULTADO') || {}).value) === 'APROBADA').length;
-  const usos = hs.reduce((acc, h) => acc + (h.usos || 0), 0);
-  $('resumen').textContent = `${hs.length} certificados · ${apro} aprobados · ${hs.length - apro} desaprobados · ${usos} descargas`;
-}
-
-function renderHistorial() {
-  const box = $('historial');
+// ---------- Recuadros verdes ----------
+function renderRecs() {
+  const box = $('recs');
   box.innerHTML = '';
-  renderResumen();
-  if (!store.historial.length) { box.textContent = 'Todavía no guardaste certificados.'; return; }
-  const q = ($('buscar').value || '').trim().toLowerCase();
-  const lista = store.historial.filter(h =>
-    !q || [h.cert, pad3(h.reg), ...h.campos.map(c => c.value || '')].join(' ').toLowerCase().includes(q));
-  if (!lista.length) { box.textContent = 'Nada coincide con la búsqueda.'; return; }
-  lista.forEach(h => {
-    const row = document.createElement('div');
-    row.className = 'hist' + (h.id === work.entryId ? ' act' : '');
-    const img = document.createElement('img');
-    img.alt = '';
-    img.loading = 'lazy';
-    if (h.imagen) img.src = h.imagen; else img.style.visibility = 'hidden';
-    const info = document.createElement('div');
-    const t1 = document.createElement('div');
-    t1.style.fontWeight = '600';
-    t1.textContent = `Reg ${pad3(h.reg)} · ${h.cert}`;
-    const t2 = document.createElement('div');
-    t2.style.cssText = 'font-size:13px;color:var(--mut)';
-    t2.textContent = `${new Date(h.creado).toLocaleDateString('es-AR')} · usado ${h.usos} ${h.usos === 1 ? 'vez' : 'veces'}`;
-    info.append(t1, t2);
+  if (!work.recs.length) { box.textContent = 'Todavía no agregaste recuadros.'; return; }
+  work.recs.forEach((r, i) => {
+    const card = document.createElement('div');
+    card.className = 'rec';
+    const t = document.createElement('input');
+    t.type = 'text'; t.placeholder = 'Texto del recuadro (ej: VERIFICADO)'; t.value = r.texto;
+    t.oninput = () => { r.texto = t.value; schedule(); };
+    const fila = document.createElement('div');
+    fila.className = 'recfila';
+    const g = document.createElement('select');
+    [['300', 'Fina'], ['400', 'Normal'], ['700', 'Negrita'], ['900', 'Extra negrita']].forEach(([v, n]) => g.add(new Option(n, v)));
+    g.value = String(r.grosor || '700');
+    g.onchange = () => { r.grosor = g.value; schedule(); };
+    const al = document.createElement('select');
+    [['left', 'Izquierda'], ['center', 'Centro'], ['right', 'Derecha']].forEach(([v, n]) => al.add(new Option(n, v)));
+    al.value = r.align || 'left';
+    al.onchange = () => { r.align = al.value; schedule(); };
+    const mv = document.createElement('div');
+    mv.className = 'mover';
+    [['←', -10, 0], ['↑', 0, -10], ['↓', 0, 10], ['→', 10, 0]].forEach(([txt, dx, dy]) => {
+      const b = document.createElement('button');
+      b.className = 'sec'; b.textContent = txt;
+      b.onclick = () => { r.x += dx; r.y += dy; schedule(); };
+      mv.appendChild(b);
+    });
     const del = document.createElement('button');
-    del.className = 'del';
-    del.textContent = 'Borrar';
-    let confirmar = false;
-    del.onclick = e => {
-      e.stopPropagation();
-      if (!confirmar) { confirmar = true; del.textContent = '¿Seguro?'; setTimeout(() => { confirmar = false; del.textContent = 'Borrar'; }, 3000); return; }
-      borrarEntrada(h.id);
-    };
-    row.append(img, info, del);
-    row.onclick = () => loadEntry(h.id);
-    box.appendChild(row);
+    del.className = 'x'; del.textContent = '✕'; del.title = 'Quitar';
+    del.onclick = () => { work.recs.splice(i, 1); renderRecs(); schedule(); };
+    fila.append(g, al, mv, del);
+    card.append(t, fila);
+    box.appendChild(card);
   });
 }
 
-function borrarEntrada(id) {
-  store.historial = store.historial.filter(h => h.id !== id);
-  saveStore();
-  if (work.entryId === id) nuevoCertificado('Borrado del historial');
-  else renderAll();
+// ---------- Marca de agua ----------
+function renderMarca() {
+  const m = work.marca || {};
+  $('mLinea1').value = m.t1 || '';
+  $('mLinea2').value = m.t2 || '';
+  $('mModo').value = m.modo || 'grande';
+  $('mGiro').value = m.giro != null ? m.giro : -30;
+  $('mOpac').value = m.opac != null ? m.opac : 14;
 }
-
-function renderAll() {
-  if (!work.cert) work.cert = (!work.entryId && store.borradorCert) ? store.borradorCert : genCert();
-  if (!work.entryId && store.borradorCert !== work.cert) { store.borradorCert = work.cert; saveStore(); }
-  syncAuto();
-  renderTplSelect();
-  renderRows();
-  $('barColor').value = work.barColor;
-  $('barText').value = work.barText;
-  $('mTexto').value = (work.marca && work.marca.texto) || '';
-  $('tplName').value = '';
-  renderHistorial();
-  const ent = work.entryId && store.historial.find(h => h.id === work.entryId);
-  $('linkImg').value = (ent && ent.link) || '';
-  updateEstado();
+function setMarca(patch) {
+  work.marca = Object.assign({ t1: '', t2: '', modo: 'grande', giro: -30, opac: 14 }, work.marca || {}, patch);
   schedule();
 }
-
-function cambiarPlantilla(name) {
-  const old = work;
-  work = fromTemplate(name);
-  if (old) { work.cert = old.cert; work.reg = old.reg; work.entryId = old.entryId; }
-  store.ultima = work.name;
-  saveStore();
-  renderAll();
-}
-
-function nuevoCertificado(aviso) {
-  work = fromTemplate(work && store.plantillas[work.name] ? work.name : RTO_NAME);
-  work.cert = genCert();
-  store.borradorCert = work.cert;
-  renderAll();
-  if (aviso) updateEstado(aviso);
-}
-
-function loadEntry(id) {
-  const h = store.historial.find(x => x.id === id);
-  if (!h) return;
-  work = { name: h.template, barColor: h.barColor, barText: h.barText, campos: h.campos.map(c => ({ ...c })), img: null, cert: h.cert, reg: h.reg, entryId: h.id };
-  renderAll();
-}
-
-function navegar(d) {
-  const i = store.historial.findIndex(h => h.id === work.entryId);
-  if (i < 0) { setMsg('Primero elegí un registro del historial.'); return; }
-  const j = i + d;
-  if (j < 0 || j >= store.historial.length) { setMsg('No hay más registros en esa dirección.'); return; }
-  loadEntry(store.historial[j].id);
-}
-
-function incUso() {
-  const h = work.entryId && store.historial.find(x => x.id === work.entryId);
-  if (h) { h.usos = (h.usos || 0) + 1; saveStore(); renderHistorial(); }
-}
-
-let guardando = false;
-async function guardar() {
-  if (guardando) return false;
-  guardando = true;
-  $('guardar').disabled = true;
-  $('guardarSig').disabled = true;
-  try { return await guardarInterno(); }
-  finally { guardando = false; $('guardar').disabled = false; $('guardarSig').disabled = false; }
-}
-
-async function guardarInterno() {
-  syncAuto();
-  const snap = work.campos.map(c => ({ ...c }));
-  let entry = work.entryId ? store.historial.find(h => h.id === work.entryId) : null;
-  const esNuevo = !entry;
-  const regAntes = store.nextReg;
-  if (esNuevo) {
-    if (!work.reg) work.reg = store.nextReg;
-    store.nextReg = Math.max(store.nextReg, work.reg + 1);
-    entry = { id: uid(), cert: work.cert, reg: work.reg, creado: new Date().toISOString(), usos: 0, template: work.name, barColor: work.barColor, barText: work.barText, campos: snap, imagen: '' };
-    store.historial.push(entry);
-  } else {
-    Object.assign(entry, { template: work.name, barColor: work.barColor, barText: work.barText, campos: snap });
-  }
-  work.entryId = entry.id;
-  const lk = $('linkImg').value.trim();
-  if (lk) entry.link = lk;
-  const c = document.createElement('canvas');
-  renderCard(c, 480);
-  const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.6));
-  entry.imagen = await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(blob); });
-
-  let aviso = 'Guardado';
-  if (!saveStore()) {
-    entry.imagen = '';
-    if (!saveStore()) {
-      if (esNuevo) { store.historial.pop(); store.nextReg = regAntes; work.entryId = null; work.reg = null; }
-      updateEstado('No hay espacio en el celular para guardar');
-      return false;
+function dibujarMarca(g, W, H, s) {
+  const m = work.marca;
+  const lineas = [m.t1, m.t2].map(t => (t || '').trim()).filter(Boolean);
+  if (!lineas.length) return;
+  g.save();
+  g.globalAlpha = (m.opac != null ? m.opac : 14) / 100;
+  g.fillStyle = '#000';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  const factor = lineas.length > 1 ? 0.7 : 1;
+  const bloque = (x, y, size) => lineas.forEach((t, i) => g.fillText(t, x, y + (i - (lineas.length - 1) / 2) * size * 1.15));
+  const rad = (m.giro || 0) * Math.PI / 180;
+  if (m.modo === 'esquinas') {
+    const size = 30 * s * factor;
+    g.font = `bold ${size}px system-ui, sans-serif`;
+    [[0.18, 0.12], [0.82, 0.12], [0.18, 0.88], [0.82, 0.88]].forEach(([px, py]) => {
+      g.save(); g.translate(px * W, py * H); g.rotate(rad); bloque(0, 0, size); g.restore();
+    });
+  } else if (m.modo === 'repetida' || m.modo === 'filas') {
+    const filas = m.modo === 'filas';
+    const size = (filas ? 34 : 22) * s * factor;
+    g.font = `bold ${size}px system-ui, sans-serif`;
+    g.translate(W / 2, H / 2);
+    g.rotate(rad);
+    const tw = Math.max(...lineas.map(t => g.measureText(t).width)) + size * 3;
+    const alto = size * (filas ? 5 : 3.5);
+    const R = Math.hypot(W, H);
+    let fila = 0;
+    for (let y = -R; y <= R; y += alto, fila++) {
+      const corr = (fila % 2) * tw / 2;
+      for (let x = -R; x <= R; x += tw) bloque(x + corr, y, size);
     }
-    aviso = 'Guardado sin imagen (falta espacio)';
+  } else {
+    const size = Math.min(W, H) * 0.2 * factor;
+    g.font = `900 ${size}px system-ui, sans-serif`;
+    g.translate(W / 2, H / 2);
+    g.rotate(rad);
+    bloque(0, 0, size);
   }
-  store.borradorCert = null;
-  saveStore();
-  renderAll();
-  updateEstado(aviso);
-  return true;
+  g.restore();
 }
 
-function orderedCampos() {
-  return [...work.campos.filter(c => c.arriba), ...work.campos.filter(c => !c.arriba)];
-}
-
+// ---------- Dibujo de la tarjeta ----------
 function wrapText(m, ops, text, x, y, maxW, font, lh, color) {
   m.font = font;
   const words = text.split(/\s+/);
@@ -2905,11 +2844,47 @@ function wrapText(m, ops, text, x, y, maxW, font, lh, color) {
   lines.forEach((l, i) => ops.push({ t: 'text', x, y: y + i * lh, font, c: color, text: l }));
   return y + lines.length * lh;
 }
-
+function roundRect(g, x, y, w, h, r) {
+  g.beginPath();
+  g.moveTo(x + r, y);
+  g.arcTo(x + w, y, x + w, y + h, r);
+  g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r);
+  g.arcTo(x, y, x + w, y, r);
+  g.closePath();
+}
+function dibujarRecuadro(g, r, s, col) {
+  const texto = r.texto.trim().toUpperCase();
+  g.font = `${r.grosor || '700'} ${22 * s}px system-ui, sans-serif`;
+  const tw = g.measureText(texto).width;
+  const padX = 14 * s, alto = 38 * s, checkW = 24 * s;
+  const w = tw + padX * 2 + checkW;
+  const x = (r.x || 0) * s, y = (r.y || 0) * s;
+  g.fillStyle = '#ecfdf3';
+  roundRect(g, x, y, w, alto, 10 * s); g.fill();
+  g.strokeStyle = col; g.lineWidth = 2 * s;
+  roundRect(g, x, y, w, alto, 10 * s); g.stroke();
+  g.strokeStyle = col; g.lineWidth = 3 * s; g.lineCap = 'round'; g.lineJoin = 'round';
+  g.beginPath();
+  g.moveTo(x + padX, y + alto * 0.52);
+  g.lineTo(x + padX + 6 * s, y + alto * 0.72);
+  g.lineTo(x + padX + 14 * s, y + alto * 0.3);
+  g.stroke();
+  g.fillStyle = '#065f46';
+  g.textBaseline = 'middle';
+  const zona = w - padX * 2 - checkW;
+  if (r.align === 'center') { g.textAlign = 'center'; g.fillText(texto, x + padX + checkW + zona / 2, y + alto / 2); }
+  else if (r.align === 'right') { g.textAlign = 'right'; g.fillText(texto, x + w - padX, y + alto / 2); }
+  else { g.textAlign = 'left'; g.fillText(texto, x + padX + checkW, y + alto / 2); }
+  g.textAlign = 'left';
+}
 function renderCard(canvas, W) {
   syncAuto();
-  const m = document.createElement('canvas').getContext('2d');
-  const s = W / 600, pad = 18 * s, sc = s;
+  const s = W / 600;
+  const k = s * store.estilo.tamano / 100;
+  const pad = 18 * s;
+  const col = store.estilo.color;
+  const txt = textContent();
   const ops = [];
   const bt = work.barText.trim();
   const barH = (bt ? 72 : 12) * s;
@@ -2919,23 +2894,27 @@ function renderCard(canvas, W) {
     ops.push({ t: 'text', x: W / 2, y: barH / 2, font: `bold ${30 * s}px system-ui, sans-serif`, c: '#fff', text: bt, base: 'middle', align: 'center' });
   }
   const topY = barH + (bt ? 6 * s : 0) + pad;
-  const txtQR = $('mode').value === 'texto' ? textContent() : '';
-  const useQR = !!txtQR;
   const qrSize = Math.round(W * 0.34);
-  const textW = useQR ? W - 2 * pad - qrSize - pad : W - 2 * pad;
+  const hayQR = !!txt;
+  const textW = hayQR ? W - 2 * pad - qrSize - pad : W - 2 * pad;
+  const m = document.createElement('canvas').getContext('2d');
+  const valFont = `${store.estilo.grosor} ${19 * k}px system-ui, sans-serif`;
   let y = topY;
   orderedCampos().forEach(c => {
     if (c.sec) {
-      y = wrapText(m, ops, c.label.trim().toUpperCase(), pad, y, textW, `bold ${26 * s}px system-ui, sans-serif`, 32 * s, '#111');
-      y += 6 * s;
+      ops.push({ t: 'rect', x: pad, y: y + 2 * s, w: 4 * s, h: 22 * s, c: work.barColor });
+      y = wrapText(m, ops, c.label.trim().toUpperCase(), pad + 12 * s, y, textW - 12 * s, `bold ${22 * s}px system-ui, sans-serif`, 30 * s, '#0f172a');
+      y += 8 * s;
       return;
     }
     const v = (c.value || '').trim();
     if (!v) return;
     const lbl = c.label.trim();
-    if (lbl) y = wrapText(m, ops, lbl.toUpperCase(), pad, y, textW, `${12 * s}px system-ui, sans-serif`, 16 * s, '#666');
-    y = wrapText(m, ops, v.toUpperCase(), pad, y, textW, `bold ${19 * s}px system-ui, sans-serif`, 24 * s, '#111');
-    y += 10 * s;
+    if (lbl) y = wrapText(m, ops, lbl.toUpperCase(), pad, y, textW, `600 ${12 * s}px system-ui, sans-serif`, 16 * s, '#64748b');
+    y = wrapText(m, ops, v.toUpperCase(), pad, y, textW, valFont, 25 * k, '#111');
+    y += 5 * s;
+    ops.push({ t: 'rect', x: pad, y, w: textW, h: Math.max(1, s), c: '#e5e7eb' });
+    y += 9 * s;
   });
   if (work.img) {
     const iw = W - 2 * pad;
@@ -2943,25 +2922,16 @@ function renderCard(canvas, W) {
     ops.push({ t: 'img', x: pad, y, w: iw, h: ih });
     y += ih + pad;
   }
-  if (useQR) ops.push({ t: 'qr', x: W - pad - qrSize, y: topY, w: qrSize, h: qrSize });
-  const H = Math.max(Math.ceil(y + pad), useQR ? Math.ceil(topY + qrSize + pad) : 0, Math.ceil(barH + pad * 2));
+  if (hayQR) ops.push({ t: 'qr', x: W - pad - qrSize, y: topY, w: qrSize, h: qrSize });
+  let H = Math.max(Math.ceil(y + pad), hayQR ? Math.ceil(topY + qrSize + pad) : 0, Math.ceil(barH + pad * 2));
+  work.recs.forEach(r => { if ((r.texto || '').trim()) H = Math.max(H, Math.ceil((r.y || 0) * s + 60 * s)); });
+
   canvas.width = W; canvas.height = H;
   const g = canvas.getContext('2d');
   g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
-  if (work.fondo && work.fondo.img) {
-    const f = work.fondo, im = f.img, sc = W / 600;
-    const base = Math.max(W / im.width, H / im.height);
-    const k = base * f.escala / 100;
-    g.save();
-    g.globalAlpha = f.opacidad / 100;
-    g.translate(W / 2 + f.x * sc, H / 2 + f.y * sc);
-    g.rotate(f.giro * Math.PI / 180);
-    g.drawImage(im, -im.width * k / 2, -im.height * k / 2, im.width * k, im.height * k);
-    g.restore();
-  }
-  if (work.marca && work.marca.texto) dibujarMarca(g, W, H, sc);
+  if (work.marca) dibujarMarca(g, W, H, s);
   for (const o of ops) {
-    if (o.t === 'rect') { g.fillStyle = o.c; g.fillRect(0, o.y, W, o.h); }
+    if (o.t === 'rect') { g.fillStyle = o.c; g.fillRect(o.x === undefined ? 0 : o.x, o.y, o.w === undefined ? W : o.w, o.h); }
     else if (o.t === 'text') {
       g.font = o.font; g.fillStyle = o.c;
       g.textBaseline = o.base || 'top';
@@ -2971,45 +2941,15 @@ function renderCard(canvas, W) {
     }
     else if (o.t === 'img') g.drawImage(work.img, o.x, o.y, o.w, o.h);
     else if (o.t === 'qr') {
-      const q = makeQRCanvas(txtQR);
+      const q = makeQRCanvas(txt);
       if (q) { g.fillStyle = '#fff'; g.fillRect(o.x, o.y, o.w, o.h); g.drawImage(q, o.x, o.y, o.w, o.h); }
     }
   }
+  work.recs.forEach(r => { if ((r.texto || '').trim()) dibujarRecuadro(g, r, s, col); });
   return canvas;
 }
 
-function textContent() {
-  const lines = [];
-  if (work.barText.trim()) lines.push(work.barText.trim());
-  orderedCampos().forEach(c => {
-    if (c.sec) return;
-    const v = (c.value || '').trim();
-    if (!v) return;
-    lines.push(c.label.trim() ? c.label.trim() + ': ' + v : v);
-  });
-  return lines.join('\n').toUpperCase();
-}
-
-function toBlob(canvas, q) { return new Promise(r => canvas.toBlob(r, 'image/jpeg', q)); }
-function toDataURL(blob) {
-  return new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(blob); });
-}
-
-async function findFit(my) {
-  const c = document.createElement('canvas');
-  for (const W of WIDTHS) {
-    for (const q of QUALS) {
-      if (my !== token) return null;
-      renderCard(c, W);
-      const blob = await toBlob(c, q);
-      const url = await toDataURL(blob);
-      if (url.length <= MAX_QR) return { W, q, url, blob };
-    }
-  }
-  return null;
-}
-
-let qrMemo = { texto: null, canvas: null };
+// ---------- QR ----------
 function makeQRCanvas(text) {
   if (!text) return null;
   if (qrMemo.texto === text) return qrMemo.canvas;
@@ -3031,244 +2971,262 @@ function makeQRCanvas(text) {
   } catch (e) { return null; }
 }
 
-function makeQR(text) {
-  const c = makeQRCanvas(text);
-  if (!c) { $('qrPreview').style.display = 'none'; return false; }
-  $('qrPreview').src = c.toDataURL('image/png');
-  $('qrPreview').style.display = 'block';
-  return true;
-}
-
-let framePend = false;
+// ---------- Actualizar vista ----------
 function schedule() {
   if (!framePend) {
     framePend = true;
-    requestAnimationFrame(() => { framePend = false; renderCard($('card'), 600); });
+    requestAnimationFrame(() => { framePend = false; refrescar(); });
   }
-  clearTimeout(timer);
-  timer = setTimeout(update, 250);
 }
-
-async function update() {
-  work.barColor = $('barColor').value;
-  work.barText = $('barText').value;
+function refrescar() {
+  renderCard($('card'), 600);
+  const t = textContent();
+  $('txtQR').value = t;
+  const bytes = new Blob([t]).size;
+  setMsg(!t ? 'Escribí algo en los campos.' : bytes > MAX_TEXT ? `Demasiado texto para el QR (${bytes} de ${MAX_TEXT} bytes).` : `QR listo: ${bytes} de ${MAX_TEXT} bytes.`);
+}
+function renderAll() {
   syncAuto();
-  $('txtQR').value = textContent();
-  const my = ++token;
-  const mode = $('mode').value;
-  if (mode === 'texto') {
-    const txt = textContent();
-    const bytes = new Blob([txt]).size;
-    if (!txt) { setMsg('Escribí algo en los recuadros.'); $('qrPreview').style.display = 'none'; return; }
-    if (bytes > MAX_TEXT) { setMsg(`Es demasiado texto para un QR (${bytes} bytes, máximo ${MAX_TEXT}).`); $('qrPreview').style.display = 'none'; return; }
-    makeQR(txt);
-    setMsg(`Texto listo: ${bytes} de ${MAX_TEXT} bytes.`);
-    fit = null;
+  renderRows();
+  renderRecs();
+  renderMarca();
+  $('barColor').value = work.barColor;
+  $('barText').value = work.barText;
+  if (!work.entryId && store.borradorCert !== work.cert) { store.borradorCert = work.cert; saveStore(); }
+  renderHistorial();
+  updateEstado();
+  schedule();
+}
+
+// ---------- Certificados: guardar, nuevo, historial ----------
+async function guardar() {
+  if (guardando) return false;
+  guardando = true;
+  $('guardar').disabled = true; $('guardarSig').disabled = true;
+  try { return await guardarInterno(); }
+  finally { guardando = false; $('guardar').disabled = false; $('guardarSig').disabled = false; }
+}
+async function guardarInterno() {
+  syncAuto();
+  const snap = {
+    campos: work.campos.map(c => ({ ...c })),
+    barColor: work.barColor,
+    barText: work.barText,
+    recs: work.recs.map(r => ({ ...r }))
+  };
+  let entry = work.entryId ? store.historial.find(h => h.id === work.entryId) : null;
+  const esNuevo = !entry;
+  const regAntes = store.nextReg;
+  if (esNuevo) {
+    if (!work.reg) work.reg = store.nextReg;
+    store.nextReg = Math.max(store.nextReg, work.reg + 1);
+    entry = { id: uid(), cert: work.cert, reg: work.reg, creado: new Date().toISOString(), usos: 0, ...snap, imagen: '' };
+    store.historial.push(entry);
   } else {
-    setMsg('Calculando la mejor calidad para que entre en el QR...');
-    const res = await findFit(my);
-    if (my !== token) return;
-    if (!res) {
-      setMsg('No entra ni con la calidad más baja. Sacá la foto o acortá el texto.');
-      $('qrPreview').style.display = 'none';
-      fit = null;
-      return;
-    }
-    fit = res;
-    makeQR(res.url);
-    setMsg(`Calidad automática: ${res.W} px de ancho, calidad ${res.q}. Usa ${res.url.length} de ${MAX_QR} caracteres.`);
+    Object.assign(entry, snap);
   }
-}
-
-function download(blob, name) {
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = name;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-}
-
-function guardarPlantilla() {
-  const name = ($('tplName').value.trim() || work.name || '').trim();
-  if (!name) { setMsg('Ponele un nombre a la plantilla.'); return; }
-  store.plantillas[name] = { barColor: work.barColor, barText: work.barText, campos: work.campos.map(snapshotCampo) };
-  store.ultima = name;
-  work.name = name;
+  work.entryId = entry.id;
+  const c = document.createElement('canvas');
+  renderCard(c, 480);
+  const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.7));
+  entry.imagen = await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(blob); });
+  let aviso = 'Guardado';
+  if (!saveStore()) {
+    entry.imagen = '';
+    if (!saveStore()) {
+      if (esNuevo) { store.historial.pop(); store.nextReg = regAntes; work.entryId = null; }
+      updateEstado('No hay espacio en el celular para guardar');
+      return false;
+    }
+    aviso = 'Guardado sin imagen (falta espacio)';
+  }
+  store.borradorCert = null;
   saveStore();
   renderAll();
-  setMsg('Plantilla guardada: ' + name);
+  updateEstado(aviso);
+  return true;
 }
-
-function borrarPlantilla() {
-  if (work.name === BASE_NAME) { setMsg('La base no se puede borrar, pero sí cambiarla y guardarla.'); return; }
-  const name = work.name;
-  delete store.plantillas[name];
-  setMsg('Borrada: ' + name);
-  cambiarPlantilla(BASE_NAME);
-}
-
-function llenarLista(id, valores) {
-  const d = $(id);
-  valores.forEach(v => { const o = document.createElement('option'); o.value = v; d.appendChild(o); });
-}
-
-// Eventos
-$('tpl').onchange = e => cambiarPlantilla(e.target.value);
-$('buscar').oninput = () => renderHistorial();
-$('verTexto').onclick = () => {
-  const oculto = $('bloqueTexto').classList.toggle('hidden');
-  $('verTexto').textContent = oculto ? 'Ver texto del QR' : 'Ocultar texto del QR';
-};
-$('duplicar').onclick = () => {
-  work.entryId = null; work.reg = null;
-  work.cert = genCert(); store.borradorCert = work.cert;
+function nuevoCertificado(aviso) {
+  const marca = work ? work.marca : null;
+  work = nuevoTrabajo();
+  work.cert = genCert();
+  work.marca = marca;
+  store.borradorCert = work.cert;
   renderAll();
-  updateEstado('Duplicado: mismos datos, certificado nuevo');
-};
-$('exportar').onclick = () => {
-  const data = { version: 3, historial: store.historial, plantillas: store.plantillas, nextReg: store.nextReg, ventas: store.ventas };
-  download(new Blob([JSON.stringify(data)], { type: 'application/json' }), 'creador-qr-copia.json');
-  setMsg('Copia descargada.');
-};
-$('btnImportar').onclick = () => $('importar').click();
-$('importar').onchange = async e => {
-  const f = e.target.files[0];
-  if (!f) return;
-  try {
-    const data = JSON.parse(await f.text());
-    const ids = new Set(store.historial.map(h => h.id));
-    let n = 0;
-    (data.historial || []).forEach(h => { if (!ids.has(h.id)) { store.historial.push(h); n++; } });
-    if (data.plantillas) Object.assign(store.plantillas, data.plantillas);
-    if (data.nextReg) store.nextReg = Math.max(store.nextReg, data.nextReg);
-    const idsV = new Set(store.ventas.map(v => v.id));
-    (data.ventas || []).forEach(v => { if (!idsV.has(v.id)) store.ventas.push(v); });
-    saveStore();
-    renderAll();
-    setMsg(`Importados ${n} certificados nuevos.`);
-  } catch (err) {
-    setMsg('Ese archivo no sirve para importar.');
-  }
-  e.target.value = '';
-};
-$('guardarPlantilla').onclick = guardarPlantilla;
-$('borrar').onclick = borrarPlantilla;
-$('guardar').onclick = () => guardar();
-$('guardarSig').onclick = async () => { if (await guardar()) nuevoCertificado('Guardado, certificado nuevo'); };
-$('nuevo').onclick = () => nuevoCertificado();
-$('anterior').onclick = () => navegar(-1);
-$('siguiente').onclick = () => navegar(1);
-$('agregar').onclick = () => { work.campos.push(normalizeCampo({ label: '' })); renderRows(); schedule(); };
-$('barColor').oninput = () => { work.barColor = $('barColor').value; schedule(); };
-$('barText').oninput = () => { work.barText = $('barText').value; schedule(); };
-$('mode').onchange = () => schedule();
-$('file').onchange = e => {
-  const f = e.target.files[0];
-  if (!f) { work.img = null; schedule(); return; }
-  const r = new FileReader();
-  r.onload = () => {
-    const i = new Image();
-    i.onload = () => { work.img = i; schedule(); };
-    i.src = r.result;
-  };
-  r.readAsDataURL(f);
-};
-$('dlQR').onclick = () => {
-  const src = $('qrPreview').src;
-  if (!src || $('qrPreview').style.display === 'none') { setMsg('Todavía no hay QR para descargar.'); return; }
-  const a = document.createElement('a');
-  a.href = src; a.download = 'qr.png';
-  document.body.appendChild(a); a.click(); a.remove();
-  incUso();
-};
-$('dlImg').onclick = async () => {
-  let blob;
-  if ($('mode').value === 'imagen' && fit) blob = fit.blob;
-  else {
-    const c = document.createElement('canvas');
-    renderCard(c, 600);
-    blob = await toBlob(c, 0.8);
-  }
-  download(blob, 'imagen.jpg');
-  incUso();
-};
-$('copiar').onclick = async () => {
-  const t = textContent();
-  if (!t) { setMsg('No hay texto para copiar.'); return; }
-  try {
-    await navigator.clipboard.writeText(t);
-  } catch (e) {
-    const ta = document.createElement('textarea');
-    ta.value = t; document.body.appendChild(ta); ta.select();
-    document.execCommand('copy'); ta.remove();
-  }
-  setMsg('Texto copiado.');
-  incUso();
-};
-
-
-// ---------- Pantallas ----------
-function mostrar(id) {
-  ['sec-cert', 'sec-ventas', 'sec-resumen'].forEach(s => $(s).classList.toggle('hidden', s !== id));
-  document.querySelectorAll('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.sec === id));
-  if (id === 'sec-ventas') renderVentas();
-  if (id === 'sec-resumen') renderResumen2();
-  window.scrollTo(0, 0);
+  if (aviso) updateEstado(aviso);
 }
-document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => mostrar(b.dataset.sec));
-
-// ---------- Link y QR ----------
-$('generarLink').onclick = () => {
-  const url = $('linkImg').value.trim();
-  if (!/^https?:\/\//i.test(url)) { setMsg('Pegá un link que empiece con https://'); return; }
-  const c = makeQRCanvas(url);
-  if (!c) { setMsg('No pude generar el QR de ese link.'); return; }
-  $('qrLink').src = c.toDataURL('image/png');
-  $('qrLink').style.display = 'block';
+function loadEntry(id) {
+  const h = store.historial.find(x => x.id === id);
+  if (!h) return;
+  const marca = work ? work.marca : null;
+  work = {
+    barColor: h.barColor, barText: h.barText,
+    campos: h.campos.map(c => ({ ...c })),
+    img: null, cert: h.cert, reg: h.reg, entryId: h.id,
+    marca, recs: (h.recs || []).map(r => ({ ...r }))
+  };
+  renderAll();
+}
+function navegar(d) {
+  const i = store.historial.findIndex(h => h.id === work.entryId);
+  if (i < 0) { setMsg('Primero elegí un registro del historial.'); return; }
+  const j = i + d;
+  if (j < 0 || j >= store.historial.length) { setMsg('No hay más registros en esa dirección.'); return; }
+  loadEntry(store.historial[j].id);
+}
+function incUso() {
   const h = work.entryId && store.historial.find(x => x.id === work.entryId);
-  if (h) { h.link = url; saveStore(); setMsg('QR generado y guardado en el certificado.'); }
-  else setMsg('QR generado. Guardá el certificado para que el link quede en el historial.');
+  if (h) { h.usos = (h.usos || 0) + 1; saveStore(); renderHistorial(); }
+}
+function borrarEntrada(id) {
+  store.historial = store.historial.filter(h => h.id !== id);
+  saveStore();
+  if (work.entryId === id) nuevoCertificado('Borrado del historial');
+  else renderAll();
+}
+function renderResumenHist() {
+  const hs = store.historial;
+  const apro = hs.filter(h => ((h.campos.find(c => c.label === 'RESULTADO') || {}).value) === 'APROBADA').length;
+  const usos = hs.reduce((acc, h) => acc + (h.usos || 0), 0);
+  $('resumen').textContent = `${hs.length} certificados · ${apro} aprobados · ${hs.length - apro} desaprobados · ${usos} descargas`;
+}
+function renderHistorial() {
+  const box = $('historial');
+  box.innerHTML = '';
+  renderResumenHist();
+  if (!store.historial.length) { box.textContent = 'Todavía no guardaste certificados.'; return; }
+  const q = ($('buscar').value || '').trim().toLowerCase();
+  const lista = store.historial.filter(h => !q || [h.cert, pad3(h.reg), ...h.campos.map(c => c.value || '')].join(' ').toLowerCase().includes(q));
+  if (!lista.length) { box.textContent = 'Nada coincide con la búsqueda.'; return; }
+  lista.forEach(h => {
+    const row = document.createElement('div');
+    row.className = 'hist' + (h.id === work.entryId ? ' act' : '');
+    const img = document.createElement('img');
+    img.alt = ''; img.loading = 'lazy';
+    if (h.imagen) img.src = h.imagen; else img.style.visibility = 'hidden';
+    const info = document.createElement('div');
+    const t1 = document.createElement('div');
+    t1.style.fontWeight = '600';
+    t1.textContent = `Reg ${pad3(h.reg)} · ${h.cert}`;
+    const t2 = document.createElement('div');
+    t2.style.cssText = 'font-size:13px;color:var(--mut)';
+    t2.textContent = `${new Date(h.creado).toLocaleDateString('es-AR')} · usado ${h.usos} ${h.usos === 1 ? 'vez' : 'veces'}`;
+    info.append(t1, t2);
+    const del = document.createElement('button');
+    del.className = 'del'; del.textContent = 'Borrar';
+    let confirmar = false;
+    del.onclick = e => {
+      e.stopPropagation();
+      if (!confirmar) { confirmar = true; del.textContent = '¿Seguro?'; setTimeout(() => { confirmar = false; del.textContent = 'Borrar'; }, 3000); return; }
+      borrarEntrada(h.id);
+    };
+    row.append(img, info, del);
+    row.onclick = () => loadEntry(h.id);
+    box.appendChild(row);
+  });
+}
+
+// ---------- Carga rápida ----------
+const ALIAS = {
+  'nombre': 'NOMBRE',
+  'titular': 'TIPO', 'tipo': 'TIPO',
+  'dni': 'DOCUMENTO', 'documento': 'DOCUMENTO',
+  'domicilio': 'DOMICILIO',
+  'dominio': 'PATENTE', 'patente': 'PATENTE',
+  'ano': 'AÑO',
+  'marca': 'MARCA',
+  'modelo': 'MODELO',
+  'trt': 'CENTRO EMISOR', 'centro emisor': 'CENTRO EMISOR',
+  'registro': 'N° DE REGISTRO', 'n de registro': 'N° DE REGISTRO',
+  'resultado': 'RESULTADO'
 };
-$('dlQrLink').onclick = () => {
-  const src = $('qrLink').src;
-  if (!src || $('qrLink').style.display === 'none') { setMsg('Primero generá el QR.'); return; }
-  const a = document.createElement('a');
-  a.href = src; a.download = 'qr-link.png';
-  document.body.appendChild(a); a.click(); a.remove();
+function leerCarga(texto) {
+  const datos = {};
+  let localidad = '', provincia = '';
+  texto.split(/\r?\n/).forEach(linea => {
+    const i = linea.indexOf(':');
+    if (i < 0) return;
+    const k = claveNorm(linea.slice(0, i));
+    const v = linea.slice(i + 1).trim();
+    if (!v) return;
+    if (k === 'localidad') localidad = v;
+    else if (k === 'provincia') provincia = v;
+    else if (ALIAS[k]) datos[ALIAS[k]] = v;
+  });
+  if (!datos['DOMICILIO'] && (localidad || provincia)) {
+    datos['DOMICILIO'] = localidad && provincia ? `${localidad} (${provincia})` : (localidad || provincia);
+  }
+  return datos;
+}
+function aplicarCarga(datos) {
+  let n = 0, omitioRegistro = false;
+  Object.keys(datos).forEach(destino => {
+    const campo = work.campos.find(c => claveNorm(c.label) === claveNorm(destino));
+    if (!campo) return;
+    let v = datos[destino];
+    if (destino === 'RESULTADO') {
+      const u = quitarAcentos(v).toUpperCase();
+      if (u.includes('DESAPROB') || u.includes('NO APROB')) v = 'DESAPROBADA';
+      else if (u.includes('APROB')) v = 'APROBADA';
+      else return;
+    }
+    if (campo.opciones && !campo.opciones.includes(v)) return;
+    if (destino === 'N° DE REGISTRO') {
+      if (work.entryId) { omitioRegistro = true; return; }
+      const nro = parseInt(v.replace(/\D/g, ''), 10);
+      if (!nro) return;
+      work.reg = nro; n++;
+      return;
+    }
+    if (!campo.sinPuntos && /^[\d.]+$/.test(v)) v = v.replace(/\./g, '').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    campo.value = v;
+    n++;
+  });
+  return { n, omitioRegistro };
+}
+$('transferir').onclick = () => {
+  const datos = leerCarga($('cargaTexto').value);
+  if (!Object.keys(datos).length) { $('cargaMsg').textContent = 'No encontré datos con el formato CLAVE: VALOR.'; return; }
+  const { n, omitioRegistro } = aplicarCarga(datos);
+  renderRows();
+  schedule();
+  updateEstado();
+  let txt = n ? `Se llenaron ${n} campos. Lo que no vino en la lista quedó igual.` : 'No encontré ningún dato que coincida con los campos.';
+  if (omitioRegistro) txt += ' El registro no se cambió porque este certificado ya estaba guardado.';
+  $('cargaMsg').textContent = txt;
+};
+
+// ---------- Fecha de hoy ----------
+$('fechaHoy').onclick = () => {
+  const hoy = new Date();
+  const venc = new Date(hoy.getFullYear() + 1, hoy.getMonth(), hoy.getDate());
+  work.campos.forEach(c => {
+    if (claveNorm(c.label) === 'fecha de emision') c.value = fechaTxt(hoy);
+    if (claveNorm(c.label) === 'fecha de vencimiento') c.value = fechaTxt(venc);
+  });
+  renderRows();
+  schedule();
 };
 
 // ---------- Ventas ----------
-const soloDigitos = s => String(s || '').replace(/\D/g, '');
-const num = s => Number(String(s || '').replace(/\D/g, '')) || 0;
-const fmt = n => '$ ' + Math.round(n).toLocaleString('es-AR');
-const isoDia = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
-const ganancia = v => (v.precio || 0) - (v.costo || 0);
-const waLink = d => 'https://wa.me/' + (d.startsWith('54') ? d : '549' + d.replace(/^0/, ''));
-const clave = v => soloDigitos(v.whatsapp) || (v.cliente || '').trim().toLowerCase();
-
-function setVMsg(t) { $('vMsg').textContent = t; }
-
 function agregarVenta() {
   const cliente = $('vCliente').value.trim();
   const whatsapp = $('vWa').value.trim();
   const precio = num($('vPrecio').value);
   const costo = num($('vCosto').value);
-  if (!cliente && !whatsapp) { setVMsg('Poné al menos el nombre o el WhatsApp.'); return; }
-  if (!precio) { setVMsg('Poné el precio que cobraste.'); return; }
+  if (!cliente && !whatsapp) { $('vMsg').textContent = 'Poné al menos el nombre o el WhatsApp.'; return; }
+  if (!precio) { $('vMsg').textContent = 'Poné el precio que cobraste.'; return; }
   store.ventas.push({ id: uid(), fecha: $('vFecha').value || isoDia(new Date()), cliente, whatsapp, precio, costo, concepto: $('vConcepto').value.trim() });
   saveStore();
   ['vCliente', 'vWa', 'vPrecio', 'vCosto', 'vConcepto'].forEach(id => $(id).value = '');
-  setVMsg('Venta guardada.');
+  $('vMsg').textContent = 'Venta guardada.';
   renderVentas();
 }
-
 function borrarVenta(id) {
   store.ventas = store.ventas.filter(v => v.id !== id);
   saveStore();
   renderVentas();
 }
-
 function agruparClientes() {
   const grupos = {};
   store.ventas.forEach(v => {
@@ -3281,7 +3239,6 @@ function agruparClientes() {
   });
   return Object.values(grupos).sort((a, b) => b.gan - a.gan);
 }
-
 function renderVentas() {
   const q = ($('vBuscar').value || '').trim().toLowerCase();
   const lista = store.ventas.filter(v => !q || (v.cliente + ' ' + v.whatsapp).toLowerCase().includes(q)).slice().reverse();
@@ -3293,8 +3250,7 @@ function renderVentas() {
     row.className = 'venta';
     const izq = document.createElement('div');
     const n = document.createElement('div');
-    n.style.fontWeight = '600';
-    n.textContent = v.cliente || v.whatsapp;
+    n.style.fontWeight = '600'; n.textContent = v.cliente || v.whatsapp;
     const d = document.createElement('div');
     d.style.cssText = 'font-size:13px;color:var(--mut)';
     d.textContent = `${v.fecha.split('-').reverse().join('/')} · ${v.concepto || 'Sin concepto'}${v.whatsapp ? ' · ' + v.whatsapp : ''}`;
@@ -3302,14 +3258,11 @@ function renderVentas() {
     const der = document.createElement('div');
     der.style.cssText = 'text-align:right;white-space:nowrap';
     const p = document.createElement('div');
-    p.style.fontWeight = '600';
-    p.textContent = fmt(v.precio);
+    p.style.fontWeight = '600'; p.textContent = fmt(v.precio);
     const g = document.createElement('div');
-    g.className = 'ganancia';
-    g.textContent = 'ganancia ' + fmt(ganancia(v));
+    g.className = 'ganancia'; g.textContent = 'ganancia ' + fmt(ganancia(v));
     const b = document.createElement('button');
-    b.className = 'del';
-    b.textContent = 'Borrar';
+    b.className = 'del'; b.textContent = 'Borrar';
     let confirmar = false;
     b.onclick = () => {
       if (!confirmar) { confirmar = true; b.textContent = '¿Seguro?'; setTimeout(() => { confirmar = false; b.textContent = 'Borrar'; }, 3000); return; }
@@ -3321,7 +3274,6 @@ function renderVentas() {
   });
   renderRecurrentes();
 }
-
 function renderRecurrentes() {
   const lista = agruparClientes().filter(g => g.veces >= 2);
   const box = $('recurrentes');
@@ -3332,8 +3284,7 @@ function renderRecurrentes() {
     row.className = 'venta';
     const izq = document.createElement('div');
     const n = document.createElement('div');
-    n.style.fontWeight = '600';
-    n.textContent = g.nombre;
+    n.style.fontWeight = '600'; n.textContent = g.nombre;
     const d = document.createElement('div');
     d.style.cssText = 'font-size:13px;color:var(--mut)';
     d.textContent = `${g.veces} compras · última ${g.ultima.split('-').reverse().join('/')}`;
@@ -3341,8 +3292,7 @@ function renderRecurrentes() {
     const der = document.createElement('div');
     der.style.cssText = 'text-align:right;white-space:nowrap';
     const gan = document.createElement('div');
-    gan.className = 'ganancia';
-    gan.textContent = 'ganancia ' + fmt(g.gan);
+    gan.className = 'ganancia'; gan.textContent = 'ganancia ' + fmt(g.gan);
     der.appendChild(gan);
     if (g.wa) {
       const w = document.createElement('button');
@@ -3380,7 +3330,6 @@ function renderResumen2() {
     card.append(t, b, s);
     kp.appendChild(card);
   });
-
   const anio = hoy.getFullYear();
   const meses = MESES.map((nombre, i) => ({
     nombre: nombre.slice(0, 3),
@@ -3400,7 +3349,6 @@ function renderResumen2() {
     row.append(l, bar, v);
     bm.appendChild(row);
   });
-
   const top = $('topClientes');
   top.innerHTML = '';
   const tops = agruparClientes().slice(0, 5);
@@ -3408,17 +3356,135 @@ function renderResumen2() {
   tops.forEach((g, idx) => {
     const row = document.createElement('div');
     row.className = 'venta';
-    const n = document.createElement('div');
-    n.textContent = `${idx + 1}. ${g.nombre}`;
-    const gan = document.createElement('div');
-    gan.className = 'ganancia';
-    gan.textContent = fmt(g.gan);
+    const n = document.createElement('div'); n.textContent = `${idx + 1}. ${g.nombre}`;
+    const gan = document.createElement('div'); gan.className = 'ganancia'; gan.textContent = fmt(g.gan);
     row.append(n, gan);
     top.appendChild(row);
   });
 }
 
-// ---------- Eventos de ventas ----------
+// ---------- Pantallas, tema y tipografía ----------
+function mostrar(id) {
+  ['sec-cert', 'sec-ventas', 'sec-resumen'].forEach(s => $(s).classList.toggle('hidden', s !== id));
+  document.querySelectorAll('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.sec === id));
+  if (id === 'sec-ventas') renderVentas();
+  if (id === 'sec-resumen') renderResumen2();
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => mostrar(b.dataset.sec));
+
+const FUENTES = {
+  sistema: 'system-ui, -apple-system, sans-serif',
+  clasica: 'Georgia, "Times New Roman", serif',
+  redonda: 'ui-rounded, "Arial Rounded MT Bold", system-ui, sans-serif',
+  maquina: 'ui-monospace, Menlo, Consolas, monospace'
+};
+function aplicarFuente(k) {
+  const clave2 = FUENTES[k] ? k : 'sistema';
+  document.documentElement.style.setProperty('--fuente-titulo', FUENTES[clave2]);
+  $('fuente').value = clave2;
+  try { localStorage.setItem('qr-fuente', clave2); } catch (e) {}
+}
+function aplicarTema(t) {
+  document.documentElement.dataset.theme = t;
+  $('tema').textContent = t === 'dark' ? '☀️ Claro' : '🌙 Oscuro';
+  try { localStorage.setItem('qr-tema', t); } catch (e) {}
+}
+$('tema').onclick = () => aplicarTema(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+$('fuente').onchange = e => aplicarFuente(e.target.value);
+
+// ---------- Eventos ----------
+$('guardar').onclick = () => guardar();
+$('guardarSig').onclick = async () => { if (await guardar()) nuevoCertificado('Guardado, certificado nuevo'); };
+$('nuevo').onclick = () => nuevoCertificado();
+$('duplicar').onclick = () => {
+  work.entryId = null; work.reg = null;
+  work.cert = genCert(); store.borradorCert = work.cert;
+  renderAll();
+  updateEstado('Duplicado: mismos datos, certificado nuevo');
+};
+$('agregar').onclick = () => { work.campos.push(normalizeCampo({ label: '' })); renderRows(); schedule(); };
+$('recAgregar').onclick = () => {
+  const n = work.recs.length;
+  work.recs.push({ texto: '', x: 40 + (n % 2) * 290, y: 420 + Math.floor(n / 2) * 60, grosor: '700', align: 'left' });
+  renderRecs(); schedule();
+};
+$('barColor').oninput = () => { work.barColor = $('barColor').value; schedule(); };
+$('barText').oninput = () => { work.barText = $('barText').value; schedule(); };
+$('file').onchange = e => {
+  const f = e.target.files[0];
+  if (!f) { work.img = null; schedule(); return; }
+  const r = new FileReader();
+  r.onload = () => { const i = new Image(); i.onload = () => { work.img = i; schedule(); }; i.src = r.result; };
+  r.readAsDataURL(f);
+};
+$('mLinea1').oninput = e => setMarca({ t1: e.target.value });
+$('mLinea2').oninput = e => setMarca({ t2: e.target.value });
+$('mModo').onchange = e => setMarca({ modo: e.target.value });
+$('mGiro').oninput = e => setMarca({ giro: +e.target.value });
+$('mOpac').oninput = e => setMarca({ opac: +e.target.value });
+$('mQuitar').onclick = () => { work.marca = null; renderMarca(); schedule(); };
+$('mFijar').onclick = () => {
+  store.marcaFija = work.marca ? clone(work.marca) : null;
+  saveStore();
+  updateEstado(store.marcaFija ? 'Marca fijada para próximos certificados' : 'No hay marca para fijar');
+};
+$('mQuitarFijada').onclick = () => { store.marcaFija = null; saveStore(); updateEstado('Marca fijada quitada'); };
+$('eGrosor').onchange = e => { store.estilo.grosor = e.target.value; saveStore(); schedule(); };
+$('eColor').onchange = e => { store.estilo.color = e.target.value; saveStore(); schedule(); };
+$('eTamano').onchange = e => { store.estilo.tamano = +e.target.value; saveStore(); schedule(); };
+$('dlImg').onclick = async () => {
+  const c = document.createElement('canvas');
+  renderCard(c, 600);
+  const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.92));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'certificado.jpg';
+  document.body.appendChild(a); a.click(); a.remove();
+  incUso();
+};
+$('copiar').onclick = async () => {
+  const t = textContent();
+  if (!t) { setMsg('No hay texto para copiar.'); return; }
+  try { await navigator.clipboard.writeText(t); }
+  catch (e) { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+  setMsg('Texto copiado.');
+  incUso();
+};
+$('verTexto').onclick = () => {
+  const oculto = $('bloqueTexto').classList.toggle('hidden');
+  $('verTexto').textContent = oculto ? 'Ver texto del QR' : 'Ocultar texto del QR';
+};
+$('buscar').oninput = () => renderHistorial();
+$('anterior').onclick = () => navegar(-1);
+$('siguiente').onclick = () => navegar(1);
+$('exportar').onclick = () => {
+  const data = { version: 4, historial: store.historial, nextReg: store.nextReg, ventas: store.ventas, estilo: store.estilo, marcaFija: store.marcaFija || null };
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }));
+  a.download = 'creador-qr-copia.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setMsg('Copia descargada.');
+};
+$('btnImportar').onclick = () => $('importar').click();
+$('importar').onchange = async e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  try {
+    const data = JSON.parse(await f.text());
+    const ids = new Set(store.historial.map(h => h.id));
+    let n = 0;
+    (data.historial || []).forEach(h => { if (!ids.has(h.id)) { store.historial.push(h); n++; } });
+    const idsV = new Set(store.ventas.map(v => v.id));
+    (data.ventas || []).forEach(v => { if (!idsV.has(v.id)) store.ventas.push(v); });
+    if (data.nextReg) store.nextReg = Math.max(store.nextReg, data.nextReg);
+    if (data.estilo) store.estilo = Object.assign(store.estilo, data.estilo);
+    if (data.marcaFija) store.marcaFija = data.marcaFija;
+    saveStore();
+    renderAll();
+    setMsg(`Importados ${n} certificados nuevos.`);
+  } catch (err) { setMsg('Ese archivo no sirve para importar.'); }
+  e.target.value = '';
+};
 $('vAgregar').onclick = agregarVenta;
 $('vBuscar').oninput = renderVentas;
 $('vWa').onblur = () => {
@@ -3428,187 +3494,24 @@ $('vWa').onblur = () => {
   if (prev) $('vCliente').value = prev.cliente;
 };
 
-// ---------- Marca de agua con texto ----------
-function dibujarMarca(g, W, H, s) {
-  const m = work.marca;
-  g.save();
-  g.globalAlpha = m.opacidad / 100;
-  g.fillStyle = '#000';
-  g.textAlign = 'center';
-  g.textBaseline = 'middle';
-  g.translate(W / 2, H / 2);
-  g.rotate(m.giro * Math.PI / 180);
-  if (m.modo === 'grande') {
-    const size = Math.min(W, H) * 0.2;
-    g.font = `900 ${size}px system-ui, sans-serif`;
-    g.fillText(m.texto, 0, 0);
-  } else {
-    const size = 22 * s;
-    g.font = `bold ${size}px system-ui, sans-serif`;
-    const tw = g.measureText(m.texto).width + size * 3;
-    const alto = size * 4;
-    const R = Math.hypot(W, H) / 2 + alto;
-    let fila = 0;
-    for (let y = -R; y <= R; y += alto, fila++) {
-      const corrimiento = (fila % 2) * tw / 2;
-      for (let x = -R; x <= R; x += tw) g.fillText(m.texto, x + corrimiento, y);
-    }
-  }
-  g.restore();
+// ---------- Arranque ----------
+function llenarLista(id, valores) {
+  const d = $(id);
+  valores.forEach(v => { const o = document.createElement('option'); o.value = v; d.appendChild(o); });
 }
-function setMarca(patch) {
-  work.marca = Object.assign({ texto: '', modo: 'grande', opacidad: 14, giro: -30 }, work.marca || {}, patch);
-  schedule();
-}
-$('mTexto').oninput = e => setMarca({ texto: e.target.value.trim() });
-$('mModo').onchange = e => setMarca({ modo: e.target.value });
-$('mGiro').oninput = e => setMarca({ giro: +e.target.value });
-$('mOpac').oninput = e => setMarca({ opacidad: +e.target.value });
-$('mQuitar').onclick = () => {
-  $('mTexto').value = '';
-  work.marca = null;
-  schedule();
-};
-
-// ---------- Fondo o marca de agua ----------
-function mostrarControlesFondo() { $('fondoCtrl').classList.toggle('hidden', !(work.fondo && work.fondo.img)); }
-$('fondoFile').onchange = e => {
-  const f = e.target.files[0];
-  if (!f) return;
-  const r = new FileReader();
-  r.onload = () => {
-    const i = new Image();
-    i.onload = () => {
-      work.fondo = { img: i, x: 0, y: 0, escala: 100, giro: 0, opacidad: 60 };
-      $('fEscala').value = 100; $('fGiro').value = 0; $('fOpac').value = 60;
-      mostrarControlesFondo();
-      schedule();
-    };
-    i.src = r.result;
-  };
-  r.readAsDataURL(f);
-};
-$('fEscala').oninput = e => { if (work.fondo) { work.fondo.escala = +e.target.value; schedule(); } };
-$('fGiro').oninput = e => { if (work.fondo) { work.fondo.giro = +e.target.value; schedule(); } };
-$('fOpac').oninput = e => { if (work.fondo) { work.fondo.opacidad = +e.target.value; schedule(); } };
-document.querySelectorAll('#fondoCtrl [data-dx],#fondoCtrl [data-dy]').forEach(b => {
-  b.onclick = () => {
-    if (!work.fondo) return;
-    work.fondo.x += +(b.dataset.dx || 0);
-    work.fondo.y += +(b.dataset.dy || 0);
-    schedule();
-  };
-});
-$('fCentro').onclick = () => { if (work.fondo) { work.fondo.x = 0; work.fondo.y = 0; schedule(); } };
-$('fQuitar').onclick = () => {
-  work.fondo = null;
-  $('fondoFile').value = '';
-  mostrarControlesFondo();
-  schedule();
-};
-
-// ---------- Carga rápida ----------
-const quitarAcentos = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-const claveNorm = s => quitarAcentos(s).toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
-const ALIAS = {
-  'nombre': 'NOMBRE',
-  'titular': 'TIPO', 'tipo': 'TIPO',
-  'dni': 'DOCUMENTO', 'documento': 'DOCUMENTO',
-  'domicilio': 'DOMICILIO',
-  'dominio': 'PATENTE', 'patente': 'PATENTE',
-  'ano': 'AÑO',
-  'marca': 'MARCA',
-  'modelo': 'MODELO',
-  'trt': 'CENTRO EMISOR', 'centro emisor': 'CENTRO EMISOR',
-  'registro': 'N° DE REGISTRO', 'n de registro': 'N° DE REGISTRO',
-  'resultado': 'RESULTADO'
-};
-
-function leerCarga(texto) {
-  const datos = {};
-  let localidad = '', provincia = '';
-  texto.split(/\r?\n/).forEach(linea => {
-    const i = linea.indexOf(':');
-    if (i < 0) return;
-    const clave = claveNorm(linea.slice(0, i));
-    const valor = linea.slice(i + 1).trim();
-    if (!valor) return;
-    if (clave === 'localidad') localidad = valor;
-    else if (clave === 'provincia') provincia = valor;
-    else if (ALIAS[clave]) datos[ALIAS[clave]] = valor;
-  });
-  if (!datos['DOMICILIO'] && (localidad || provincia)) {
-    datos['DOMICILIO'] = localidad && provincia ? `${localidad} (${provincia})` : (localidad || provincia);
-  }
-  return datos;
-}
-
-function aplicarCarga(datos) {
-  let n = 0, omitioRegistro = false;
-  Object.keys(datos).forEach(destino => {
-    const campo = work.campos.find(c => claveNorm(c.label) === claveNorm(destino));
-    if (!campo) return;
-    let v = datos[destino];
-    if (destino === 'RESULTADO') {
-      const u = quitarAcentos(v).toUpperCase();
-      if (u.includes('DESAPROB') || u.includes('NO APROB')) v = 'DESAPROBADA';
-      else if (u.includes('APROB')) v = 'APROBADA';
-      else return;
-    }
-    if (campo.opciones && !campo.opciones.includes(v)) return;
-    if (destino === 'N° DE REGISTRO') {
-      if (work.entryId) { omitioRegistro = true; return; }
-      const num = parseInt(v.replace(/\D/g, ''), 10);
-      if (!num) return;
-      work.reg = num; n++;
-      return;
-    }
-    if (!campo.sinPuntos && /^[\d.]+$/.test(v)) {
-      v = v.replace(/\./g, '').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-    }
-    campo.value = v;
-    n++;
-  });
-  return { n, omitioRegistro };
-}
-
-$('transferir').onclick = () => {
-  const datos = leerCarga($('cargaTexto').value);
-  if (!Object.keys(datos).length) { $('cargaMsg').textContent = 'No encontré datos con el formato CLAVE: VALOR.'; return; }
-  const { n, omitioRegistro } = aplicarCarga(datos);
-  renderRows();
-  schedule();
-  updateEstado();
-  let txt = n ? `Se llenaron ${n} campos. Lo que no vino en la lista quedó igual.` : 'No encontré ningún dato que coincida con los campos.';
-  if (omitioRegistro) txt += ' El registro no se cambió porque este certificado ya estaba guardado.';
-  $('cargaMsg').textContent = txt;
-};
-
-// ---------- Tipografía ----------
-const FUENTES = {
-  sistema: 'system-ui, -apple-system, sans-serif',
-  clasica: 'Georgia, "Times New Roman", serif',
-  redonda: 'ui-rounded, "Arial Rounded MT Bold", system-ui, sans-serif',
-  maquina: 'ui-monospace, Menlo, Consolas, monospace'
-};
-function aplicarFuente(k) {
-  const clave = FUENTES[k] ? k : 'sistema';
-  document.documentElement.style.setProperty('--fuente-titulo', FUENTES[clave]);
-  $('fuente').value = clave;
-  try { localStorage.setItem('qr-fuente', clave); } catch (e) {}
-}
-$('fuente').onchange = e => aplicarFuente(e.target.value);
-
-// ---------- Arranque extra ----------
-aplicarFuente(localStorage.getItem('qr-fuente') || 'sistema');
-$('vFecha').value = isoDia(new Date());
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
-
-// Arranque
 llenarLista('marcas', MARCAS);
 llenarLista('localidades', LOCALIDADES);
-work = fromTemplate(store.ultima && store.plantillas[store.ultima] ? store.ultima : RTO_NAME);
+$('eGrosor').value = store.estilo.grosor;
+$('eColor').value = store.estilo.color;
+$('eTamano').value = store.estilo.tamano;
+$('vFecha').value = isoDia(new Date());
+aplicarFuente(localStorage.getItem('qr-fuente') || 'sistema');
+let temaInicial = localStorage.getItem('qr-tema');
+if (!temaInicial) temaInicial = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+aplicarTema(temaInicial);
+work = nuevoTrabajo();
 renderAll();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 
 </script>
 </body>
