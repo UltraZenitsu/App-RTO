@@ -114,6 +114,20 @@ nav.tabs button.on{color:var(--btn);background:var(--bg)}
 
 <h2>Fondo o marca de agua</h2>
 <input type="file" id="fondoFile" accept="image/*">
+<div id="marcaCtrl" class="card">
+  <label for="mTexto">Marca de agua con texto</label>
+  <input type="text" id="mTexto" placeholder="Ej: CONFIDENCIAL, MUESTRA, tu nombre">
+  <label for="mModo">Modo</label>
+  <select id="mModo">
+    <option value="grande">Grande, cruzada</option>
+    <option value="repetida">Repetida, en toda la imagen</option>
+  </select>
+  <label for="mGiro">Inclinación</label>
+  <input type="range" id="mGiro" min="-90" max="90" value="-30">
+  <label for="mOpac">Transparencia (más alto = más visible)</label>
+  <input type="range" id="mOpac" min="1" max="60" value="14">
+  <div class="btns"><button class="peligro" id="mQuitar">Quitar marca de texto</button></div>
+</div>
 <div id="fondoCtrl" class="card hidden">
   <label for="fEscala">Tamaño</label>
   <input type="range" id="fEscala" min="20" max="300" value="100">
@@ -2770,6 +2784,7 @@ function renderAll() {
   renderRows();
   $('barColor').value = work.barColor;
   $('barText').value = work.barText;
+  $('mTexto').value = (work.marca && work.marca.texto) || '';
   $('tplName').value = '';
   renderHistorial();
   const ent = work.entryId && store.historial.find(h => h.id === work.entryId);
@@ -2886,7 +2901,7 @@ function wrapText(m, ops, text, x, y, maxW, font, lh, color) {
 function renderCard(canvas, W) {
   syncAuto();
   const m = document.createElement('canvas').getContext('2d');
-  const s = W / 600, pad = 18 * s;
+  const s = W / 600, pad = 18 * s, sc = s;
   const ops = [];
   const bt = work.barText.trim();
   const barH = (bt ? 72 : 12) * s;
@@ -2936,6 +2951,7 @@ function renderCard(canvas, W) {
     g.drawImage(im, -im.width * k / 2, -im.height * k / 2, im.width * k, im.height * k);
     g.restore();
   }
+  if (work.marca && work.marca.texto) dibujarMarca(g, W, H, sc);
   for (const o of ops) {
     if (o.t === 'rect') { g.fillStyle = o.c; g.fillRect(0, o.y, W, o.h); }
     else if (o.t === 'text') {
@@ -3402,6 +3418,48 @@ $('vWa').onblur = () => {
   if (!d || $('vCliente').value.trim()) return;
   const prev = [...store.ventas].reverse().find(v => soloDigitos(v.whatsapp) === d);
   if (prev) $('vCliente').value = prev.cliente;
+};
+
+// ---------- Marca de agua con texto ----------
+function dibujarMarca(g, W, H, s) {
+  const m = work.marca;
+  g.save();
+  g.globalAlpha = m.opacidad / 100;
+  g.fillStyle = '#000';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.translate(W / 2, H / 2);
+  g.rotate(m.giro * Math.PI / 180);
+  if (m.modo === 'grande') {
+    const size = Math.min(W, H) * 0.2;
+    g.font = `900 ${size}px system-ui, sans-serif`;
+    g.fillText(m.texto, 0, 0);
+  } else {
+    const size = 22 * s;
+    g.font = `bold ${size}px system-ui, sans-serif`;
+    const tw = g.measureText(m.texto).width + size * 3;
+    const alto = size * 4;
+    const R = Math.hypot(W, H) / 2 + alto;
+    let fila = 0;
+    for (let y = -R; y <= R; y += alto, fila++) {
+      const corrimiento = (fila % 2) * tw / 2;
+      for (let x = -R; x <= R; x += tw) g.fillText(m.texto, x + corrimiento, y);
+    }
+  }
+  g.restore();
+}
+function setMarca(patch) {
+  work.marca = Object.assign({ texto: '', modo: 'grande', opacidad: 14, giro: -30 }, work.marca || {}, patch);
+  schedule();
+}
+$('mTexto').oninput = e => setMarca({ texto: e.target.value.trim() });
+$('mModo').onchange = e => setMarca({ modo: e.target.value });
+$('mGiro').oninput = e => setMarca({ giro: +e.target.value });
+$('mOpac').oninput = e => setMarca({ opacidad: +e.target.value });
+$('mQuitar').onclick = () => {
+  $('mTexto').value = '';
+  work.marca = null;
+  schedule();
 };
 
 // ---------- Fondo o marca de agua ----------
