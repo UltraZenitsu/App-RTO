@@ -52,6 +52,9 @@ button.peligro{background:transparent;color:#d33;border:1px solid #d338}
 #qrPreview,#qrLink{display:block;width:min(100%,300px);height:auto;margin:12px auto 0;background:#fff;padding:10px;border-radius:12px;box-sizing:border-box}
 #hidden{position:absolute;left:-9999px;top:0}
 .hidden{display:none!important}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 10px}
+.grid3 button{padding:12px 0}
+.card input[type=range]{width:100%;accent-color:var(--btn)}
 .hist{display:flex;gap:10px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:14px;margin-bottom:8px;cursor:pointer;background:var(--card)}
 .hist.act{border-color:var(--btn)}
 .hist:hover{border-color:var(--btn)}
@@ -108,6 +111,24 @@ nav.tabs button.on{color:var(--btn);background:var(--bg)}
 
 <h2>Imagen</h2>
 <input type="file" id="file" accept="image/*">
+
+<h2>Fondo o marca de agua</h2>
+<input type="file" id="fondoFile" accept="image/*">
+<div id="fondoCtrl" class="card hidden">
+  <label for="fEscala">Tamaño</label>
+  <input type="range" id="fEscala" min="20" max="300" value="100">
+  <label for="fGiro">Girar</label>
+  <input type="range" id="fGiro" min="-180" max="180" value="0">
+  <label for="fOpac">Transparencia (más alto = más visible)</label>
+  <input type="range" id="fOpac" min="0" max="100" value="60">
+  <label>Mover</label>
+  <div class="grid3">
+    <span></span><button class="sec" data-dy="-10">↑</button><span></span>
+    <button class="sec" data-dx="-10">←</button><button class="sec" id="fCentro">Centrar</button><button class="sec" data-dx="10">→</button>
+    <span></span><button class="sec" data-dy="10">↓</button><span></span>
+  </div>
+  <div class="btns"><button class="peligro" id="fQuitar">Quitar fondo</button></div>
+</div>
 
 <h2>Salida</h2>
 <label for="mode">Qué lleva el QR</label>
@@ -2743,7 +2764,7 @@ function borrarEntrada(id) {
 
 function renderAll() {
   if (!work.cert) work.cert = (!work.entryId && store.borradorCert) ? store.borradorCert : genCert();
-  if (!work.entryId) { store.borradorCert = work.cert; saveStore(); }
+  if (!work.entryId && store.borradorCert !== work.cert) { store.borradorCert = work.cert; saveStore(); }
   syncAuto();
   renderTplSelect();
   renderRows();
@@ -2875,7 +2896,8 @@ function renderCard(canvas, W) {
     ops.push({ t: 'text', x: W / 2, y: barH / 2, font: `bold ${30 * s}px system-ui, sans-serif`, c: '#fff', text: bt, base: 'middle', align: 'center' });
   }
   const topY = barH + (bt ? 6 * s : 0) + pad;
-  const useQR = $('mode').value === 'texto' && !!textContent();
+  const txtQR = $('mode').value === 'texto' ? textContent() : '';
+  const useQR = !!txtQR;
   const qrSize = Math.round(W * 0.34);
   const textW = useQR ? W - 2 * pad - qrSize - pad : W - 2 * pad;
   let y = topY;
@@ -2903,6 +2925,17 @@ function renderCard(canvas, W) {
   canvas.width = W; canvas.height = H;
   const g = canvas.getContext('2d');
   g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+  if (work.fondo && work.fondo.img) {
+    const f = work.fondo, im = f.img, sc = W / 600;
+    const base = Math.max(W / im.width, H / im.height);
+    const k = base * f.escala / 100;
+    g.save();
+    g.globalAlpha = f.opacidad / 100;
+    g.translate(W / 2 + f.x * sc, H / 2 + f.y * sc);
+    g.rotate(f.giro * Math.PI / 180);
+    g.drawImage(im, -im.width * k / 2, -im.height * k / 2, im.width * k, im.height * k);
+    g.restore();
+  }
   for (const o of ops) {
     if (o.t === 'rect') { g.fillStyle = o.c; g.fillRect(0, o.y, W, o.h); }
     else if (o.t === 'text') {
@@ -2914,7 +2947,7 @@ function renderCard(canvas, W) {
     }
     else if (o.t === 'img') g.drawImage(work.img, o.x, o.y, o.w, o.h);
     else if (o.t === 'qr') {
-      const q = makeQRCanvas(textContent());
+      const q = makeQRCanvas(txtQR);
       if (q) { g.fillStyle = '#fff'; g.fillRect(o.x, o.y, o.w, o.h); g.drawImage(q, o.x, o.y, o.w, o.h); }
     }
   }
@@ -2952,8 +2985,10 @@ async function findFit(my) {
   return null;
 }
 
+let qrMemo = { texto: null, canvas: null };
 function makeQRCanvas(text) {
   if (!text) return null;
+  if (qrMemo.texto === text) return qrMemo.canvas;
   try {
     const qr = qrcode(0, 'L');
     qr.addData(unescape(encodeURIComponent(text)));
@@ -2967,6 +3002,7 @@ function makeQRCanvas(text) {
     for (let r = 0; r < n; r++)
       for (let k = 0; k < n; k++)
         if (qr.isDark(r, k)) g.fillRect((k + 4) * cell, (r + 4) * cell, cell, cell);
+    qrMemo = { texto: text, canvas: c };
     return c;
   } catch (e) { return null; }
 }
@@ -2979,8 +3015,12 @@ function makeQR(text) {
   return true;
 }
 
+let framePend = false;
 function schedule() {
-  renderCard($('card'), 600);
+  if (!framePend) {
+    framePend = true;
+    requestAnimationFrame(() => { framePend = false; renderCard($('card'), 600); });
+  }
   clearTimeout(timer);
   timer = setTimeout(update, 250);
 }
@@ -2991,7 +3031,6 @@ async function update() {
   syncAuto();
   $('txtQR').value = textContent();
   const my = ++token;
-  renderCard($('card'), 600);
   const mode = $('mode').value;
   if (mode === 'texto') {
     const txt = textContent();
@@ -3363,6 +3402,43 @@ $('vWa').onblur = () => {
   if (!d || $('vCliente').value.trim()) return;
   const prev = [...store.ventas].reverse().find(v => soloDigitos(v.whatsapp) === d);
   if (prev) $('vCliente').value = prev.cliente;
+};
+
+// ---------- Fondo o marca de agua ----------
+function mostrarControlesFondo() { $('fondoCtrl').classList.toggle('hidden', !(work.fondo && work.fondo.img)); }
+$('fondoFile').onchange = e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    const i = new Image();
+    i.onload = () => {
+      work.fondo = { img: i, x: 0, y: 0, escala: 100, giro: 0, opacidad: 60 };
+      $('fEscala').value = 100; $('fGiro').value = 0; $('fOpac').value = 60;
+      mostrarControlesFondo();
+      schedule();
+    };
+    i.src = r.result;
+  };
+  r.readAsDataURL(f);
+};
+$('fEscala').oninput = e => { if (work.fondo) { work.fondo.escala = +e.target.value; schedule(); } };
+$('fGiro').oninput = e => { if (work.fondo) { work.fondo.giro = +e.target.value; schedule(); } };
+$('fOpac').oninput = e => { if (work.fondo) { work.fondo.opacidad = +e.target.value; schedule(); } };
+document.querySelectorAll('#fondoCtrl [data-dx],#fondoCtrl [data-dy]').forEach(b => {
+  b.onclick = () => {
+    if (!work.fondo) return;
+    work.fondo.x += +(b.dataset.dx || 0);
+    work.fondo.y += +(b.dataset.dy || 0);
+    schedule();
+  };
+});
+$('fCentro').onclick = () => { if (work.fondo) { work.fondo.x = 0; work.fondo.y = 0; schedule(); } };
+$('fQuitar').onclick = () => {
+  work.fondo = null;
+  $('fondoFile').value = '';
+  mostrarControlesFondo();
+  schedule();
 };
 
 // ---------- Tipografía ----------
