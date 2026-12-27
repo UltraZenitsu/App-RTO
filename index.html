@@ -154,6 +154,8 @@ nav.tabs button.on{color:var(--btn);background:var(--bg)}
 <details open><summary>Recuadros verdes</summary><div class="cont">
   <div class="btns"><button class="sec" id="recAgregar">+ Agregar recuadro verde</button></div>
   <div id="recs"></div>
+  <div class="btns"><button class="sec" id="editarDiseno">Editar diseño</button></div>
+  <div id="panelDiseno" class="hidden"><div class="card"><div id="diseno"></div><div class="btns"><button id="guardarDiseno">Guardar diseño</button></div></div></div>
 </div></details>
 
 <details open><summary>Estilo</summary><div class="cont">
@@ -2583,6 +2585,17 @@ const RTO_CAMPOS = [
 const MARCAS = ['Volkswagen','Renault','Zanella','Chevrolet','Fiat','Ford','Peugeot','Citroën','Toyota','Honda','Yamaha','Motomel','Corven','Gilera','Suzuki','Kawasaki','Hyundai','Nissan','Kia','Mercedes-Benz','Iveco','Scania'];
 const LOCALIDADES = ['San Juan','Chimbas','Rivadavia','Santa Lucía','Rawson','San Martín','Pocito','Caucete','Albardón','Angaco','Calingasta','Iglesia','Jáchal','Ullum','Zonda','Sarmiento','Media Agua','Villa Krause','Barreal','Valle Fértil','Villa Aberastain'].map(n => `${n} (San Juan)`);
 const MAX_TEXT = 2900;
+const FUENTE_CSS = {
+  sistema: 'system-ui, -apple-system, sans-serif',
+  clasica: 'Georgia, "Times New Roman", serif',
+  redonda: 'ui-rounded, "Arial Rounded MT Bold", system-ui, sans-serif',
+  maquina: 'ui-monospace, Menlo, Consolas, monospace'
+};
+const FUENTES_OPC = [['sistema', 'Sistema'], ['clasica', 'Clásica'], ['redonda', 'Redonda'], ['maquina', 'Máquina']];
+const GROSORES_OPC = [['300', 'Fina'], ['400', 'Normal'], ['700', 'Negrita'], ['900', 'Extra negrita']];
+const ALIN_OPC = [['left', 'Izquierda'], ['center', 'Centro'], ['right', 'Derecha']];
+const ESTILOS_SELLO = [['caja', 'Caja redondeada'], ['circulo', 'Circular'], ['texto', 'Texto con marco'], ['cinta', 'Cinta']];
+const defaultSello = () => ({ estilo: 'caja', fuente: 'sistema', tam: 100, x: 380, y: 20, visible: true });
 
 const clone = o => JSON.parse(JSON.stringify(o));
 const pad2 = n => String(n).padStart(2, '0');
@@ -2633,15 +2646,31 @@ function genCert() {
   do { c = 'CNI-QR ' + Math.floor(100000 + Math.random() * 900000); } while (usados.has(c));
   return c;
 }
+function leerFijados() {
+  try { return JSON.parse(localStorage.getItem('qr-fijados')) || {}; } catch (e) { return {}; }
+}
+function actualizarFijado(c) {
+  const f = leerFijados();
+  if (c.bloqueado) f[c.label] = { valor: c.value }; else delete f[c.label];
+  try { localStorage.setItem('qr-fijados', JSON.stringify(f)); } catch (e) {}
+}
 function nuevoTrabajo() {
+  const fijados = leerFijados();
+  const campos = RTO_CAMPOS.map(o => {
+    const c = normalizeCampo(o);
+    if (fijados[c.label]) { c.value = fijados[c.label].valor; c.bloqueado = true; }
+    return c;
+  });
+  const dis = store.diseno || {};
   return {
     barColor: '#00AEEF', barText: 'TECNITRANS SAN JUAN SRL',
-    campos: RTO_CAMPOS.map(normalizeCampo),
+    campos,
     img: null,
     cert: store.borradorCert || genCert(),
     reg: null, entryId: null,
     marca: store.marcaFija ? clone(store.marcaFija) : null,
-    recs: []
+    recs: (dis.recs || []).map(r => ({ ...r })),
+    sello: dis.sello ? { ...dis.sello } : defaultSello()
   };
 }
 function syncAuto() {
@@ -2688,6 +2717,7 @@ function dateInputs(c) {
   wrap.append(d, m, a);
   return wrap;
 }
+function tocarCampo(c) { if (c.bloqueado) actualizarFijado(c); schedule(); }
 function renderRows() {
   const box = $('rows');
   box.innerHTML = '';
@@ -2708,7 +2738,7 @@ function renderRows() {
       el.className = 'val';
       c.opciones.forEach(o => el.add(new Option(o, o)));
       el.value = c.value || c.opciones[0];
-      el.onchange = () => { c.value = el.value; schedule(); };
+      el.onchange = () => { c.value = el.value; tocarCampo(c); };
     } else {
       el = document.createElement('input');
       el.type = 'text'; el.className = 'val';
@@ -2719,13 +2749,18 @@ function renderRows() {
       el.oninput = () => {
         if (c.fijo || c.sec || c.auto) return;
         let v = el.value;
-        if (!c.sinPuntos && /^[\d.]+$/.test(v)) {
-          v = v.replace(/\./g, '').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-        }
-        el.value = v; c.value = v; schedule();
+        if (!c.sinPuntos && /^[\d.]+$/.test(v)) v = v.replace(/\./g, '').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        el.value = v; c.value = v; tocarCampo(c);
       };
     }
     row.appendChild(el);
+    if (!c.auto && !c.sec) {
+      const lk = document.createElement('button');
+      lk.className = 'x'; lk.textContent = c.bloqueado ? '🔒' : '🔓';
+      lk.title = 'Fijar: el valor queda para los próximos certificados';
+      lk.onclick = () => { c.bloqueado = !c.bloqueado; actualizarFijado(c); renderRows(); };
+      row.appendChild(lk);
+    }
     if (!c.auto) {
       const x = document.createElement('button');
       x.className = 'x'; x.textContent = '✕'; x.title = 'Quitar';
@@ -2740,38 +2775,23 @@ function renderRows() {
 function renderRecs() {
   const box = $('recs');
   box.innerHTML = '';
-  if (!work.recs.length) { box.textContent = 'Todavía no agregaste recuadros.'; return; }
+  if (!work.recs.length) { box.textContent = 'Todavía no agregaste recuadros.'; renderDiseno(); return; }
   work.recs.forEach((r, i) => {
     const card = document.createElement('div');
     card.className = 'rec';
     const t = document.createElement('input');
-    t.type = 'text'; t.placeholder = 'Texto del recuadro (ej: VERIFICADO)'; t.value = r.texto;
+    t.type = 'text'; t.placeholder = 'Línea 1 (ej: VERIFICADO)'; t.value = r.texto || '';
     t.oninput = () => { r.texto = t.value; schedule(); };
-    const fila = document.createElement('div');
-    fila.className = 'recfila';
-    const g = document.createElement('select');
-    [['300', 'Fina'], ['400', 'Normal'], ['700', 'Negrita'], ['900', 'Extra negrita']].forEach(([v, n]) => g.add(new Option(n, v)));
-    g.value = String(r.grosor || '700');
-    g.onchange = () => { r.grosor = g.value; schedule(); };
-    const al = document.createElement('select');
-    [['left', 'Izquierda'], ['center', 'Centro'], ['right', 'Derecha']].forEach(([v, n]) => al.add(new Option(n, v)));
-    al.value = r.align || 'left';
-    al.onchange = () => { r.align = al.value; schedule(); };
-    const mv = document.createElement('div');
-    mv.className = 'mover';
-    [['←', -10, 0], ['↑', 0, -10], ['↓', 0, 10], ['→', 10, 0]].forEach(([txt, dx, dy]) => {
-      const b = document.createElement('button');
-      b.className = 'sec'; b.textContent = txt;
-      b.onclick = () => { r.x += dx; r.y += dy; schedule(); };
-      mv.appendChild(b);
-    });
+    const t2 = document.createElement('input');
+    t2.type = 'text'; t2.placeholder = 'Línea 2 (opcional)'; t2.value = r.texto2 || ''; t2.style.marginTop = '6px';
+    t2.oninput = () => { r.texto2 = t2.value; schedule(); };
     const del = document.createElement('button');
-    del.className = 'x'; del.textContent = '✕'; del.title = 'Quitar';
+    del.className = 'x'; del.textContent = '✕ Quitar recuadro';
     del.onclick = () => { work.recs.splice(i, 1); renderRecs(); schedule(); };
-    fila.append(g, al, mv, del);
-    card.append(t, fila);
+    card.append(t, t2, del);
     box.appendChild(card);
   });
+  renderDiseno();
 }
 
 // ---------- Marca de agua ----------
@@ -2854,30 +2874,78 @@ function roundRect(g, x, y, w, h, r) {
   g.closePath();
 }
 function dibujarRecuadro(g, r, s, col) {
-  const texto = r.texto.trim().toUpperCase();
-  g.font = `${r.grosor || '700'} ${22 * s}px system-ui, sans-serif`;
-  const tw = g.measureText(texto).width;
-  const padX = 14 * s, alto = 38 * s, checkW = 24 * s;
-  const w = tw + padX * 2 + checkW;
+  const tam = (r.tam || 100) / 100;
+  const lineas = [r.texto, r.texto2].map(t => (t || '').trim().toUpperCase()).filter(Boolean);
+  if (!lineas.length) return;
+  const fs = 22 * s * tam;
+  g.font = `${r.grosor || '700'} ${fs}px ${FUENTE_CSS[r.fuente || 'sistema']}`;
+  const anchoTexto = Math.max(...lineas.map(t => g.measureText(t).width));
+  const padX = 14 * s, checkW = 24 * s, lh = fs * 1.25;
+  const autoW = anchoTexto + padX * 2 + checkW;
+  const autoH = lineas.length > 1 ? lh * 2 + 14 * s : 38 * s * tam;
+  const w = r.w > 0 ? r.w * s : autoW;
+  const h = r.h > 0 ? r.h * s : autoH;
   const x = (r.x || 0) * s, y = (r.y || 0) * s;
+  const rad = Math.min((r.radio || 0) * s, h / 2);
   g.fillStyle = '#ecfdf3';
-  roundRect(g, x, y, w, alto, 10 * s); g.fill();
+  roundRect(g, x, y, w, h, rad); g.fill();
   g.strokeStyle = col; g.lineWidth = 2 * s;
-  roundRect(g, x, y, w, alto, 10 * s); g.stroke();
+  roundRect(g, x, y, w, h, rad); g.stroke();
+  const cx = x + padX, cy = y + h / 2;
   g.strokeStyle = col; g.lineWidth = 3 * s; g.lineCap = 'round'; g.lineJoin = 'round';
-  g.beginPath();
-  g.moveTo(x + padX, y + alto * 0.52);
-  g.lineTo(x + padX + 6 * s, y + alto * 0.72);
-  g.lineTo(x + padX + 14 * s, y + alto * 0.3);
-  g.stroke();
-  g.fillStyle = '#065f46';
-  g.textBaseline = 'middle';
-  const zona = w - padX * 2 - checkW;
-  if (r.align === 'center') { g.textAlign = 'center'; g.fillText(texto, x + padX + checkW + zona / 2, y + alto / 2); }
-  else if (r.align === 'right') { g.textAlign = 'right'; g.fillText(texto, x + w - padX, y + alto / 2); }
-  else { g.textAlign = 'left'; g.fillText(texto, x + padX + checkW, y + alto / 2); }
+  g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + 6 * s, cy + 6 * s); g.lineTo(cx + 14 * s, cy - 7 * s); g.stroke();
+  const areaX = x + padX + checkW, areaW = w - padX * 2 - checkW;
+  const tx = (r.tx || 0) * s, ty = (r.ty || 0) * s;
+  g.fillStyle = '#065f46'; g.textBaseline = 'middle';
+  lineas.forEach((t, i) => {
+    const yy = y + h / 2 + (i - (lineas.length - 1) / 2) * lh + ty;
+    let xx = areaX, al = 'left';
+    if (r.align === 'center') { xx = areaX + areaW / 2; al = 'center'; }
+    else if (r.align === 'right') { xx = x + w - padX; al = 'right'; }
+    g.textAlign = al;
+    g.fillText(t, xx + tx, yy);
+  });
   g.textAlign = 'left';
 }
+
+// Sello de resultado: verde si aprueba, rojo si desaprueba
+function dibujarSello(g, sl, s, resultado) {
+  if (!sl || sl.visible === false || !resultado) return;
+  const aprobado = resultado === 'APROBADA';
+  const col = aprobado ? '#16a34a' : '#dc2626';
+  const txt = aprobado ? 'APROBADO' : 'DESAPROBADO';
+  const tam = (sl.tam || 100) / 100;
+  const fam = FUENTE_CSS[sl.fuente || 'sistema'];
+  g.save();
+  g.translate((sl.x || 0) * s, (sl.y || 0) * s);
+  g.rotate(-0.12);
+  g.strokeStyle = col; g.fillStyle = col;
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  if (sl.estilo === 'circulo') {
+    const R = 70 * s * tam;
+    g.lineWidth = 5 * s; g.beginPath(); g.arc(0, 0, R, 0, Math.PI * 2); g.stroke();
+    g.lineWidth = 2 * s; g.beginPath(); g.arc(0, 0, R - 10 * s, 0, Math.PI * 2); g.stroke();
+    g.font = `900 ${20 * s * tam}px ${fam}`; g.fillText(txt, 0, -6 * s * tam);
+    g.font = `700 ${12 * s * tam}px ${fam}`; g.fillText(aprobado ? 'VÁLIDO' : 'NO VÁLIDO', 0, 16 * s * tam);
+  } else if (sl.estilo === 'texto') {
+    g.font = `900 ${44 * s * tam}px ${fam}`;
+    const w = g.measureText(txt).width + 30 * s;
+    g.lineWidth = 5 * s; g.strokeRect(-w / 2, -32 * s * tam, w, 64 * s * tam);
+    g.fillText(txt, 0, 0);
+  } else if (sl.estilo === 'cinta') {
+    g.font = `900 ${28 * s * tam}px ${fam}`;
+    const w = g.measureText(txt).width + 50 * s;
+    g.fillRect(-w / 2, -22 * s * tam, w, 44 * s * tam);
+    g.fillStyle = '#fff'; g.fillText(txt, 0, 0);
+  } else {
+    g.font = `900 ${30 * s * tam}px ${fam}`;
+    const w = g.measureText(txt).width + 36 * s, h = 54 * s * tam;
+    g.lineWidth = 5 * s; roundRect(g, -w / 2, -h / 2, w, h, 8 * s); g.stroke();
+    g.fillText(txt, 0, 0);
+  }
+  g.restore();
+}
+
 function renderCard(canvas, W) {
   syncAuto();
   const s = W / 600;
@@ -2900,7 +2968,9 @@ function renderCard(canvas, W) {
   const m = document.createElement('canvas').getContext('2d');
   const valFont = `${store.estilo.grosor} ${19 * k}px system-ui, sans-serif`;
   let y = topY;
+  let resultado = '';
   orderedCampos().forEach(c => {
+    if (c.label.trim().toUpperCase() === 'RESULTADO') resultado = (c.value || '').trim();
     if (c.sec) {
       ops.push({ t: 'rect', x: pad, y: y + 2 * s, w: 4 * s, h: 22 * s, c: work.barColor });
       y = wrapText(m, ops, c.label.trim().toUpperCase(), pad + 12 * s, y, textW - 12 * s, `bold ${22 * s}px system-ui, sans-serif`, 30 * s, '#0f172a');
@@ -2924,7 +2994,8 @@ function renderCard(canvas, W) {
   }
   if (hayQR) ops.push({ t: 'qr', x: W - pad - qrSize, y: topY, w: qrSize, h: qrSize });
   let H = Math.max(Math.ceil(y + pad), hayQR ? Math.ceil(topY + qrSize + pad) : 0, Math.ceil(barH + pad * 2));
-  work.recs.forEach(r => { if ((r.texto || '').trim()) H = Math.max(H, Math.ceil((r.y || 0) * s + 60 * s)); });
+  work.recs.forEach(r => { if ((r.texto || '').trim()) H = Math.max(H, Math.ceil(((r.y || 0) + (r.h > 0 ? r.h : 70)) * s)); });
+  if (work.sello && work.sello.visible !== false) H = Math.max(H, Math.ceil(((work.sello.y || 0) + 90) * s));
 
   canvas.width = W; canvas.height = H;
   const g = canvas.getContext('2d');
@@ -2945,7 +3016,8 @@ function renderCard(canvas, W) {
       if (q) { g.fillStyle = '#fff'; g.fillRect(o.x, o.y, o.w, o.h); g.drawImage(q, o.x, o.y, o.w, o.h); }
     }
   }
-  work.recs.forEach(r => { if ((r.texto || '').trim()) dibujarRecuadro(g, r, s, col); });
+  work.recs.forEach(r => dibujarRecuadro(g, r, s, col));
+  dibujarSello(g, work.sello, s, resultado);
   return canvas;
 }
 
@@ -2990,6 +3062,7 @@ function renderAll() {
   renderRows();
   renderRecs();
   renderMarca();
+  renderDiseno();
   $('barColor').value = work.barColor;
   $('barText').value = work.barText;
   if (!work.entryId && store.borradorCert !== work.cert) { store.borradorCert = work.cert; saveStore(); }
@@ -3012,7 +3085,8 @@ async function guardarInterno() {
     campos: work.campos.map(c => ({ ...c })),
     barColor: work.barColor,
     barText: work.barText,
-    recs: work.recs.map(r => ({ ...r }))
+    recs: work.recs.map(r => ({ ...r })),
+    sello: { ...work.sello }
   };
   let entry = work.entryId ? store.historial.find(h => h.id === work.entryId) : null;
   const esNuevo = !entry;
@@ -3063,7 +3137,7 @@ function loadEntry(id) {
     barColor: h.barColor, barText: h.barText,
     campos: h.campos.map(c => ({ ...c })),
     img: null, cert: h.cert, reg: h.reg, entryId: h.id,
-    marca, recs: (h.recs || []).map(r => ({ ...r }))
+    marca, recs: (h.recs || []).map(r => ({ ...r })), sello: h.sello ? { ...h.sello } : defaultSello()
   };
   renderAll();
 }
@@ -3492,6 +3566,94 @@ $('vWa').onblur = () => {
   if (!d || $('vCliente').value.trim()) return;
   const prev = [...store.ventas].reverse().find(v => soloDigitos(v.whatsapp) === d);
   if (prev) $('vCliente').value = prev.cliente;
+};
+
+// ---------- Editar diseño ----------
+function rango(texto, min, max, val, onin) {
+  const wrap = document.createElement('div');
+  const l = document.createElement('label'); l.textContent = texto;
+  const i = document.createElement('input');
+  i.type = 'range'; i.min = min; i.max = max; i.value = val;
+  i.oninput = () => { onin(+i.value); schedule(); };
+  wrap.append(l, i);
+  return wrap;
+}
+function selectOpc(opciones, valor, onch) {
+  const sel = document.createElement('select');
+  opciones.forEach(([v, n]) => sel.add(new Option(n, v)));
+  sel.value = String(valor);
+  sel.onchange = () => { onch(sel.value); schedule(); };
+  return sel;
+}
+function botonMover(txt, fn) {
+  const b = document.createElement('button');
+  b.className = 'sec'; b.textContent = txt;
+  b.onclick = () => { fn(); schedule(); };
+  return b;
+}
+function moverCon(titulo, obj, kx, ky) {
+  const w = document.createElement('div');
+  w.className = 'mover'; w.style.margin = '6px 0'; w.style.flexWrap = 'wrap';
+  const l = document.createElement('span');
+  l.textContent = titulo + ': ';
+  l.style.cssText = 'font-size:13px;color:var(--mut);align-self:center;margin-right:4px';
+  w.append(l,
+    botonMover('←', () => obj[kx] = (obj[kx] || 0) - 10),
+    botonMover('↑', () => obj[ky] = (obj[ky] || 0) - 10),
+    botonMover('↓', () => obj[ky] = (obj[ky] || 0) + 10),
+    botonMover('→', () => obj[kx] = (obj[kx] || 0) + 10));
+  return w;
+}
+function renderDiseno() {
+  const box = $('diseno');
+  box.innerHTML = '';
+  if (!work.recs.length) {
+    const p = document.createElement('div'); p.textContent = 'Agregá recuadros para editar su diseño.'; box.appendChild(p);
+  }
+  work.recs.forEach((r, i) => {
+    const c = document.createElement('div'); c.className = 'rec';
+    const t = document.createElement('b'); t.textContent = 'Recuadro ' + (i + 1);
+    c.appendChild(t);
+    c.appendChild(rango('Tamaño del texto', 50, 200, r.tam || 100, v => r.tam = v));
+    c.appendChild(rango('Ancho (0 = automático)', 0, 600, r.w || 0, v => r.w = v));
+    c.appendChild(rango('Alto (0 = automático)', 0, 200, r.h || 0, v => r.h = v));
+    c.appendChild(rango('Esquinas (0 = cuadradas)', 0, 40, r.radio || 0, v => r.radio = v));
+    const fila = document.createElement('div'); fila.className = 'recfila';
+    fila.append(selectOpc(FUENTES_OPC, r.fuente || 'sistema', v => r.fuente = v),
+                selectOpc(GROSORES_OPC, r.grosor || '700', v => r.grosor = v),
+                selectOpc(ALIN_OPC, r.align || 'left', v => r.align = v));
+    c.appendChild(fila);
+    c.appendChild(moverCon('Mover recuadro', r, 'x', 'y'));
+    c.appendChild(moverCon('Mover texto', r, 'tx', 'ty'));
+    box.appendChild(c);
+  });
+  const sl = work.sello || (work.sello = defaultSello());
+  const sc = document.createElement('div'); sc.className = 'rec';
+  const tt = document.createElement('b'); tt.textContent = 'Sello de resultado (verde aprobado, rojo desaprobado)';
+  sc.appendChild(tt);
+  const fila2 = document.createElement('div'); fila2.className = 'recfila';
+  fila2.append(selectOpc(ESTILOS_SELLO, sl.estilo, v => sl.estilo = v),
+               selectOpc(FUENTES_OPC, sl.fuente, v => sl.fuente = v));
+  sc.appendChild(fila2);
+  sc.appendChild(rango('Tamaño', 50, 200, sl.tam || 100, v => sl.tam = v));
+  sc.appendChild(moverCon('Mover sello', sl, 'x', 'y'));
+  const vis = document.createElement('label');
+  const ck = document.createElement('input');
+  ck.type = 'checkbox'; ck.checked = sl.visible !== false;
+  ck.onchange = () => { sl.visible = ck.checked; schedule(); };
+  vis.append(ck, ' Mostrar sello');
+  sc.appendChild(vis);
+  box.appendChild(sc);
+}
+$('editarDiseno').onclick = () => {
+  const oculto = $('panelDiseno').classList.toggle('hidden');
+  $('editarDiseno').textContent = oculto ? 'Editar diseño' : 'Cerrar edición de diseño';
+  renderDiseno();
+};
+$('guardarDiseno').onclick = () => {
+  store.diseno = { recs: work.recs.map(r => ({ ...r })), sello: { ...work.sello } };
+  saveStore();
+  updateEstado('Diseño guardado: queda para los próximos certificados');
 };
 
 // ---------- Arranque ----------
