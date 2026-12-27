@@ -15,7 +15,7 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e0f12;--fg:#eee;--mut:#9aa;--card:#1a1c22;--btn:#4aa0ea;--btnfg:#001;--line:#2a2e38}}
 :root[data-theme="dark"]{--bg:#0e0f12;--fg:#eee;--mut:#9aa;--card:#1a1c22;--btn:#4aa0ea;--btnfg:#001;--line:#2a2e38}
 html,body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,sans-serif}
-body{padding:18px 14px 100px;max-width:680px;margin:0 auto}
+body{padding:18px 14px 330px;max-width:680px;margin:0 auto}
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
 h1{font-size:22px;margin:0 0 6px;font-family:var(--fuente-titulo)}
 h2{font-size:13px;margin:24px 0 10px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-family:var(--fuente-titulo)}
@@ -81,6 +81,11 @@ nav.tabs button{flex:1;background:none;color:var(--mut);font-weight:600;font-siz
 nav.tabs button:hover{box-shadow:none;color:var(--fg)}
 nav.tabs button.on{color:var(--btn);background:var(--bg)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#vista{position:fixed;left:10px;right:10px;bottom:70px;z-index:6;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 24px #0004;padding:8px 10px}
+#vista .vbar{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mut);margin-bottom:6px}
+#vista .vbar button{padding:6px 10px;font-size:13px}
+#vista #card{width:auto;height:auto;max-width:100%;max-height:30vh;margin:0 auto;display:block;border-radius:10px}
+#vista.min #card{display:none}
 </style>
 </head>
 <body>
@@ -88,17 +93,19 @@ nav.tabs button.on{color:var(--btn);background:var(--bg)}
 
 <div id="sec-cert" class="screen">
 
-<details open><summary>Certificado</summary><div class="cont">
+<div class="card">
   <div id="estado"></div>
   <div class="btns">
     <button id="guardar">Guardar</button>
     <button class="sec" id="guardarSig">Guardar y siguiente</button>
     <button class="sec" id="nuevo">Nuevo</button>
     <button class="sec" id="duplicar">Duplicar como nuevo</button>
+    <button class="sec" id="dlImg">Descargar imagen</button>
   </div>
-</div></details>
+  <div id="msg"></div>
+</div>
 
-<details open><summary>Carga rápida</summary><div class="cont">
+<details><summary>Carga rápida</summary><div class="cont">
   <div class="card">
     <label for="cargaTexto">Pegá los datos, uno por renglón (CLAVE: VALOR)</label>
     <textarea id="cargaTexto" placeholder="NOMBRE: Pepito&#10;DNI: 12345678&#10;DOMINIO: AB123CD"></textarea>
@@ -110,25 +117,18 @@ nav.tabs button.on{color:var(--btn);background:var(--bg)}
 <details open><summary>Datos</summary><div class="cont">
   <div class="btns">
     <button class="sec" id="fechaHoy">Fecha de hoy (vence en 1 año)</button>
-    <button class="sec" id="agregar">+ Agregar recuadro</button>
+    <button class="sec" id="agregar">+ Agregar campo</button>
   </div>
   <div id="rows"></div>
 </div></details>
 
-<details open><summary>Barra de arriba</summary><div class="cont">
+<details open><summary>Edición rápida</summary><div class="cont">
   <div class="row">
     <input type="color" id="barColor" value="#00aeef">
     <input type="text" id="barText" placeholder="Texto de la barra (opcional)">
   </div>
-</div></details>
-
-<details open><summary>Foto</summary><div class="cont">
-  <input type="file" id="file" accept="image/*">
-</div></details>
-
-<details open><summary>Marca de agua</summary><div class="cont">
   <div class="card">
-    <label for="mModo">Estilo</label>
+    <label for="mModo">Marca de agua: estilo</label>
     <select id="mModo">
       <option value="grande">Grande, cruzada</option>
       <option value="repetida">Repetida en toda la imagen</option>
@@ -137,7 +137,7 @@ nav.tabs button.on{color:var(--btn);background:var(--bg)}
     </select>
     <label for="mLinea1">Línea 1</label>
     <input type="text" id="mLinea1" placeholder="Ej: CONFIDENCIAL">
-    <label for="mLinea2">Línea 2 (opcional, va debajo de la 1)</label>
+    <label for="mLinea2">Línea 2 (opcional)</label>
     <input type="text" id="mLinea2" placeholder="Ej: MUESTRA">
     <label for="mGiro">Inclinación</label>
     <input type="range" id="mGiro" min="-90" max="90" value="-30">
@@ -149,16 +149,6 @@ nav.tabs button.on{color:var(--btn);background:var(--bg)}
       <button class="peligro" id="mQuitar">Quitar marca</button>
     </div>
   </div>
-</div></details>
-
-<details open><summary>Recuadros verdes</summary><div class="cont">
-  <div class="btns"><button class="sec" id="recAgregar">+ Agregar recuadro verde</button></div>
-  <div id="recs"></div>
-  <div class="btns"><button class="sec" id="editarDiseno">Editar diseño</button></div>
-  <div id="panelDiseno" class="hidden"><div class="card"><div id="diseno"></div><div class="btns"><button id="guardarDiseno">Guardar diseño</button></div></div></div>
-</div></details>
-
-<details open><summary>Estilo</summary><div class="cont">
   <div class="grid2">
     <div><label for="eGrosor">Grosor del texto</label>
       <select id="eGrosor">
@@ -167,25 +157,24 @@ nav.tabs button.on{color:var(--btn);background:var(--bg)}
         <option value="700">Negrita</option>
         <option value="900">Extra negrita</option>
       </select></div>
-    <div><label for="eColor">Color de los recuadros</label>
-      <input type="color" id="eColor" value="#16a34a"></div>
+    <div><label for="eTamano">Tamaño del texto</label>
+      <input type="range" id="eTamano" min="80" max="130" value="100"></div>
   </div>
-  <label for="eTamano">Tamaño del texto</label>
-  <input type="range" id="eTamano" min="80" max="130" value="100">
 </div></details>
 
-<details open><summary>Salida</summary><div class="cont">
-  <div id="msg"></div>
-  <canvas id="card" width="600" height="400"></canvas>
+<details><summary>Foto</summary><div class="cont">
+  <input type="file" id="file" accept="image/*">
+</div></details>
+
+<details><summary>Salida</summary><div class="cont">
   <div class="btns">
-    <button id="dlImg">Descargar imagen</button>
     <button class="sec" id="copiar">Copiar texto del QR</button>
     <button class="sec" id="verTexto">Ver texto del QR</button>
   </div>
   <div id="bloqueTexto" class="hidden"><textarea id="txtQR" readonly></textarea></div>
 </div></details>
 
-<details open><summary>Historial</summary><div class="cont">
+<details><summary>Historial</summary><div class="cont">
   <input type="text" id="buscar" placeholder="Buscar por número, nombre, patente...">
   <div id="resumen" class="resumen"></div>
   <div class="btns">
@@ -202,6 +191,11 @@ nav.tabs button.on{color:var(--btn);background:var(--bg)}
   </div>
   <input type="file" id="importar" accept="application/json" class="hidden">
 </div></details>
+
+<div id="vista">
+  <div class="vbar"><span>Vista previa</span><button class="sec" id="vistaBtn">Minimizar</button></div>
+  <canvas id="card" width="600" height="400"></canvas>
+</div>
 
 </div>
 
@@ -2646,31 +2640,14 @@ function genCert() {
   do { c = 'CNI-QR ' + Math.floor(100000 + Math.random() * 900000); } while (usados.has(c));
   return c;
 }
-function leerFijados() {
-  try { return JSON.parse(localStorage.getItem('qr-fijados')) || {}; } catch (e) { return {}; }
-}
-function actualizarFijado(c) {
-  const f = leerFijados();
-  if (c.bloqueado) f[c.label] = { valor: c.value }; else delete f[c.label];
-  try { localStorage.setItem('qr-fijados', JSON.stringify(f)); } catch (e) {}
-}
 function nuevoTrabajo() {
-  const fijados = leerFijados();
-  const campos = RTO_CAMPOS.map(o => {
-    const c = normalizeCampo(o);
-    if (fijados[c.label]) { c.value = fijados[c.label].valor; c.bloqueado = true; }
-    return c;
-  });
-  const dis = store.diseno || {};
   return {
     barColor: '#00AEEF', barText: 'TECNITRANS SAN JUAN SRL',
-    campos,
+    campos: RTO_CAMPOS.map(normalizeCampo),
     img: null,
     cert: store.borradorCert || genCert(),
     reg: null, entryId: null,
-    marca: store.marcaFija ? clone(store.marcaFija) : null,
-    recs: (dis.recs || []).map(r => ({ ...r })),
-    sello: dis.sello ? { ...dis.sello } : defaultSello()
+    marca: store.marcaFija ? clone(store.marcaFija) : null
   };
 }
 function syncAuto() {
@@ -2717,7 +2694,7 @@ function dateInputs(c) {
   wrap.append(d, m, a);
   return wrap;
 }
-function tocarCampo(c) { if (c.bloqueado) actualizarFijado(c); schedule(); }
+function tocarCampo() { schedule(); }
 function renderRows() {
   const box = $('rows');
   box.innerHTML = '';
@@ -2728,37 +2705,41 @@ function renderRows() {
     lab.type = 'text'; lab.className = 'lab';
     lab.placeholder = c.def || 'Nombre';
     lab.value = c.label;
+    lab.disabled = !!c.bloqueado;
     lab.oninput = () => { c.label = lab.value; schedule(); };
     row.appendChild(lab);
     let el;
     if (c.tipo === 'fecha') {
       el = dateInputs(c);
+      if (c.bloqueado) el.querySelectorAll('select').forEach(s => s.disabled = true);
     } else if (c.opciones) {
       el = document.createElement('select');
       el.className = 'val';
       c.opciones.forEach(o => el.add(new Option(o, o)));
       el.value = c.value || c.opciones[0];
-      el.onchange = () => { c.value = el.value; tocarCampo(c); };
+      el.disabled = !!c.bloqueado;
+      el.onchange = () => { c.value = el.value; tocarCampo(); };
     } else {
       el = document.createElement('input');
       el.type = 'text'; el.className = 'val';
       el.placeholder = c.sec ? 'encabezado' : (c.ej || 'Escribí acá');
       el.value = c.value;
       if (c.lista) el.setAttribute('list', c.lista);
-      if (c.sec || c.fijo || c.auto) el.disabled = true;
+      if (c.sec || c.fijo || c.auto || c.bloqueado) el.disabled = true;
       el.oninput = () => {
-        if (c.fijo || c.sec || c.auto) return;
+        if (c.fijo || c.sec || c.auto || c.bloqueado) return;
         let v = el.value;
         if (!c.sinPuntos && /^[\d.]+$/.test(v)) v = v.replace(/\./g, '').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-        el.value = v; c.value = v; tocarCampo(c);
+        el.value = v; c.value = v; tocarCampo();
       };
     }
     row.appendChild(el);
     if (!c.auto && !c.sec) {
       const lk = document.createElement('button');
-      lk.className = 'x'; lk.textContent = c.bloqueado ? '🔒' : '🔓';
-      lk.title = 'Fijar: el valor queda para los próximos certificados';
-      lk.onclick = () => { c.bloqueado = !c.bloqueado; actualizarFijado(c); renderRows(); };
+      lk.className = 'x';
+      lk.textContent = c.bloqueado ? '🔒' : '🔓';
+      lk.title = 'Bloquear: no se puede cambiar la palabra ni el dato';
+      lk.onclick = () => { c.bloqueado = !c.bloqueado; renderRows(); schedule(); };
       row.appendChild(lk);
     }
     if (!c.auto) {
@@ -2769,29 +2750,6 @@ function renderRows() {
     }
     box.appendChild(row);
   });
-}
-
-// ---------- Recuadros verdes ----------
-function renderRecs() {
-  const box = $('recs');
-  box.innerHTML = '';
-  if (!work.recs.length) { box.textContent = 'Todavía no agregaste recuadros.'; renderDiseno(); return; }
-  work.recs.forEach((r, i) => {
-    const card = document.createElement('div');
-    card.className = 'rec';
-    const t = document.createElement('input');
-    t.type = 'text'; t.placeholder = 'Línea 1 (ej: VERIFICADO)'; t.value = r.texto || '';
-    t.oninput = () => { r.texto = t.value; schedule(); };
-    const t2 = document.createElement('input');
-    t2.type = 'text'; t2.placeholder = 'Línea 2 (opcional)'; t2.value = r.texto2 || ''; t2.style.marginTop = '6px';
-    t2.oninput = () => { r.texto2 = t2.value; schedule(); };
-    const del = document.createElement('button');
-    del.className = 'x'; del.textContent = '✕ Quitar recuadro';
-    del.onclick = () => { work.recs.splice(i, 1); renderRecs(); schedule(); };
-    card.append(t, t2, del);
-    box.appendChild(card);
-  });
-  renderDiseno();
 }
 
 // ---------- Marca de agua ----------
@@ -2873,85 +2831,11 @@ function roundRect(g, x, y, w, h, r) {
   g.arcTo(x, y, x + w, y, r);
   g.closePath();
 }
-function dibujarRecuadro(g, r, s, col) {
-  const tam = (r.tam || 100) / 100;
-  const lineas = [r.texto, r.texto2].map(t => (t || '').trim().toUpperCase()).filter(Boolean);
-  if (!lineas.length) return;
-  const fs = 22 * s * tam;
-  g.font = `${r.grosor || '700'} ${fs}px ${FUENTE_CSS[r.fuente || 'sistema']}`;
-  const anchoTexto = Math.max(...lineas.map(t => g.measureText(t).width));
-  const padX = 14 * s, checkW = 24 * s, lh = fs * 1.25;
-  const autoW = anchoTexto + padX * 2 + checkW;
-  const autoH = lineas.length > 1 ? lh * 2 + 14 * s : 38 * s * tam;
-  const w = r.w > 0 ? r.w * s : autoW;
-  const h = r.h > 0 ? r.h * s : autoH;
-  const x = (r.x || 0) * s, y = (r.y || 0) * s;
-  const rad = Math.min((r.radio || 0) * s, h / 2);
-  g.fillStyle = '#ecfdf3';
-  roundRect(g, x, y, w, h, rad); g.fill();
-  g.strokeStyle = col; g.lineWidth = 2 * s;
-  roundRect(g, x, y, w, h, rad); g.stroke();
-  const cx = x + padX, cy = y + h / 2;
-  g.strokeStyle = col; g.lineWidth = 3 * s; g.lineCap = 'round'; g.lineJoin = 'round';
-  g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + 6 * s, cy + 6 * s); g.lineTo(cx + 14 * s, cy - 7 * s); g.stroke();
-  const areaX = x + padX + checkW, areaW = w - padX * 2 - checkW;
-  const tx = (r.tx || 0) * s, ty = (r.ty || 0) * s;
-  g.fillStyle = '#065f46'; g.textBaseline = 'middle';
-  lineas.forEach((t, i) => {
-    const yy = y + h / 2 + (i - (lineas.length - 1) / 2) * lh + ty;
-    let xx = areaX, al = 'left';
-    if (r.align === 'center') { xx = areaX + areaW / 2; al = 'center'; }
-    else if (r.align === 'right') { xx = x + w - padX; al = 'right'; }
-    g.textAlign = al;
-    g.fillText(t, xx + tx, yy);
-  });
-  g.textAlign = 'left';
-}
-
-// Sello de resultado: verde si aprueba, rojo si desaprueba
-function dibujarSello(g, sl, s, resultado) {
-  if (!sl || sl.visible === false || !resultado) return;
-  const aprobado = resultado === 'APROBADA';
-  const col = aprobado ? '#16a34a' : '#dc2626';
-  const txt = aprobado ? 'APROBADO' : 'DESAPROBADO';
-  const tam = (sl.tam || 100) / 100;
-  const fam = FUENTE_CSS[sl.fuente || 'sistema'];
-  g.save();
-  g.translate((sl.x || 0) * s, (sl.y || 0) * s);
-  g.rotate(-0.12);
-  g.strokeStyle = col; g.fillStyle = col;
-  g.textAlign = 'center'; g.textBaseline = 'middle';
-  if (sl.estilo === 'circulo') {
-    const R = 70 * s * tam;
-    g.lineWidth = 5 * s; g.beginPath(); g.arc(0, 0, R, 0, Math.PI * 2); g.stroke();
-    g.lineWidth = 2 * s; g.beginPath(); g.arc(0, 0, R - 10 * s, 0, Math.PI * 2); g.stroke();
-    g.font = `900 ${20 * s * tam}px ${fam}`; g.fillText(txt, 0, -6 * s * tam);
-    g.font = `700 ${12 * s * tam}px ${fam}`; g.fillText(aprobado ? 'VÁLIDO' : 'NO VÁLIDO', 0, 16 * s * tam);
-  } else if (sl.estilo === 'texto') {
-    g.font = `900 ${44 * s * tam}px ${fam}`;
-    const w = g.measureText(txt).width + 30 * s;
-    g.lineWidth = 5 * s; g.strokeRect(-w / 2, -32 * s * tam, w, 64 * s * tam);
-    g.fillText(txt, 0, 0);
-  } else if (sl.estilo === 'cinta') {
-    g.font = `900 ${28 * s * tam}px ${fam}`;
-    const w = g.measureText(txt).width + 50 * s;
-    g.fillRect(-w / 2, -22 * s * tam, w, 44 * s * tam);
-    g.fillStyle = '#fff'; g.fillText(txt, 0, 0);
-  } else {
-    g.font = `900 ${30 * s * tam}px ${fam}`;
-    const w = g.measureText(txt).width + 36 * s, h = 54 * s * tam;
-    g.lineWidth = 5 * s; roundRect(g, -w / 2, -h / 2, w, h, 8 * s); g.stroke();
-    g.fillText(txt, 0, 0);
-  }
-  g.restore();
-}
-
 function renderCard(canvas, W) {
   syncAuto();
   const s = W / 600;
   const k = s * store.estilo.tamano / 100;
   const pad = 18 * s;
-  const col = store.estilo.color;
   const txt = textContent();
   const ops = [];
   const bt = work.barText.trim();
@@ -2968,9 +2852,7 @@ function renderCard(canvas, W) {
   const m = document.createElement('canvas').getContext('2d');
   const valFont = `${store.estilo.grosor} ${19 * k}px system-ui, sans-serif`;
   let y = topY;
-  let resultado = '';
   orderedCampos().forEach(c => {
-    if (c.label.trim().toUpperCase() === 'RESULTADO') resultado = (c.value || '').trim();
     if (c.sec) {
       ops.push({ t: 'rect', x: pad, y: y + 2 * s, w: 4 * s, h: 22 * s, c: work.barColor });
       y = wrapText(m, ops, c.label.trim().toUpperCase(), pad + 12 * s, y, textW - 12 * s, `bold ${22 * s}px system-ui, sans-serif`, 30 * s, '#0f172a');
@@ -2993,9 +2875,7 @@ function renderCard(canvas, W) {
     y += ih + pad;
   }
   if (hayQR) ops.push({ t: 'qr', x: W - pad - qrSize, y: topY, w: qrSize, h: qrSize });
-  let H = Math.max(Math.ceil(y + pad), hayQR ? Math.ceil(topY + qrSize + pad) : 0, Math.ceil(barH + pad * 2));
-  work.recs.forEach(r => { if ((r.texto || '').trim()) H = Math.max(H, Math.ceil(((r.y || 0) + (r.h > 0 ? r.h : 70)) * s)); });
-  if (work.sello && work.sello.visible !== false) H = Math.max(H, Math.ceil(((work.sello.y || 0) + 90) * s));
+  const H = Math.max(Math.ceil(y + pad), hayQR ? Math.ceil(topY + qrSize + pad) : 0, Math.ceil(barH + pad * 2));
 
   canvas.width = W; canvas.height = H;
   const g = canvas.getContext('2d');
@@ -3016,8 +2896,6 @@ function renderCard(canvas, W) {
       if (q) { g.fillStyle = '#fff'; g.fillRect(o.x, o.y, o.w, o.h); g.drawImage(q, o.x, o.y, o.w, o.h); }
     }
   }
-  work.recs.forEach(r => dibujarRecuadro(g, r, s, col));
-  dibujarSello(g, work.sello, s, resultado);
   return canvas;
 }
 
@@ -3060,9 +2938,7 @@ function refrescar() {
 function renderAll() {
   syncAuto();
   renderRows();
-  renderRecs();
   renderMarca();
-  renderDiseno();
   $('barColor').value = work.barColor;
   $('barText').value = work.barText;
   if (!work.entryId && store.borradorCert !== work.cert) { store.borradorCert = work.cert; saveStore(); }
@@ -3084,9 +2960,7 @@ async function guardarInterno() {
   const snap = {
     campos: work.campos.map(c => ({ ...c })),
     barColor: work.barColor,
-    barText: work.barText,
-    recs: work.recs.map(r => ({ ...r })),
-    sello: { ...work.sello }
+    barText: work.barText
   };
   let entry = work.entryId ? store.historial.find(h => h.id === work.entryId) : null;
   const esNuevo = !entry;
@@ -3122,9 +2996,15 @@ async function guardarInterno() {
 }
 function nuevoCertificado(aviso) {
   const marca = work ? work.marca : null;
+  const fijos = {};
+  if (work) work.campos.forEach(c => { if (c.bloqueado) fijos[c.def] = { label: c.label, value: c.value }; });
   work = nuevoTrabajo();
   work.cert = genCert();
   work.marca = marca;
+  work.campos.forEach(c => {
+    const f = fijos[c.def];
+    if (f) { c.label = f.label; c.value = f.value; c.bloqueado = true; }
+  });
   store.borradorCert = work.cert;
   renderAll();
   if (aviso) updateEstado(aviso);
@@ -3137,7 +3017,7 @@ function loadEntry(id) {
     barColor: h.barColor, barText: h.barText,
     campos: h.campos.map(c => ({ ...c })),
     img: null, cert: h.cert, reg: h.reg, entryId: h.id,
-    marca, recs: (h.recs || []).map(r => ({ ...r })), sello: h.sello ? { ...h.sello } : defaultSello()
+    marca
   };
   renderAll();
 }
@@ -3478,11 +3358,6 @@ $('duplicar').onclick = () => {
   updateEstado('Duplicado: mismos datos, certificado nuevo');
 };
 $('agregar').onclick = () => { work.campos.push(normalizeCampo({ label: '' })); renderRows(); schedule(); };
-$('recAgregar').onclick = () => {
-  const n = work.recs.length;
-  work.recs.push({ texto: '', x: 40 + (n % 2) * 290, y: 420 + Math.floor(n / 2) * 60, grosor: '700', align: 'left' });
-  renderRecs(); schedule();
-};
 $('barColor').oninput = () => { work.barColor = $('barColor').value; schedule(); };
 $('barText').oninput = () => { work.barText = $('barText').value; schedule(); };
 $('file').onchange = e => {
@@ -3505,7 +3380,6 @@ $('mFijar').onclick = () => {
 };
 $('mQuitarFijada').onclick = () => { store.marcaFija = null; saveStore(); updateEstado('Marca fijada quitada'); };
 $('eGrosor').onchange = e => { store.estilo.grosor = e.target.value; saveStore(); schedule(); };
-$('eColor').onchange = e => { store.estilo.color = e.target.value; saveStore(); schedule(); };
 $('eTamano').onchange = e => { store.estilo.tamano = +e.target.value; saveStore(); schedule(); };
 $('dlImg').onclick = async () => {
   const c = document.createElement('canvas');
@@ -3568,93 +3442,13 @@ $('vWa').onblur = () => {
   if (prev) $('vCliente').value = prev.cliente;
 };
 
-// ---------- Editar diseño ----------
-function rango(texto, min, max, val, onin) {
-  const wrap = document.createElement('div');
-  const l = document.createElement('label'); l.textContent = texto;
-  const i = document.createElement('input');
-  i.type = 'range'; i.min = min; i.max = max; i.value = val;
-  i.oninput = () => { onin(+i.value); schedule(); };
-  wrap.append(l, i);
-  return wrap;
+// ---------- Vista previa fija ----------
+function aplicarVista(min) {
+  $('vista').classList.toggle('min', min);
+  $('vistaBtn').textContent = min ? 'Mostrar' : 'Minimizar';
+  try { localStorage.setItem('qr-vista', min ? '1' : '0'); } catch (e) {}
 }
-function selectOpc(opciones, valor, onch) {
-  const sel = document.createElement('select');
-  opciones.forEach(([v, n]) => sel.add(new Option(n, v)));
-  sel.value = String(valor);
-  sel.onchange = () => { onch(sel.value); schedule(); };
-  return sel;
-}
-function botonMover(txt, fn) {
-  const b = document.createElement('button');
-  b.className = 'sec'; b.textContent = txt;
-  b.onclick = () => { fn(); schedule(); };
-  return b;
-}
-function moverCon(titulo, obj, kx, ky) {
-  const w = document.createElement('div');
-  w.className = 'mover'; w.style.margin = '6px 0'; w.style.flexWrap = 'wrap';
-  const l = document.createElement('span');
-  l.textContent = titulo + ': ';
-  l.style.cssText = 'font-size:13px;color:var(--mut);align-self:center;margin-right:4px';
-  w.append(l,
-    botonMover('←', () => obj[kx] = (obj[kx] || 0) - 10),
-    botonMover('↑', () => obj[ky] = (obj[ky] || 0) - 10),
-    botonMover('↓', () => obj[ky] = (obj[ky] || 0) + 10),
-    botonMover('→', () => obj[kx] = (obj[kx] || 0) + 10));
-  return w;
-}
-function renderDiseno() {
-  const box = $('diseno');
-  box.innerHTML = '';
-  if (!work.recs.length) {
-    const p = document.createElement('div'); p.textContent = 'Agregá recuadros para editar su diseño.'; box.appendChild(p);
-  }
-  work.recs.forEach((r, i) => {
-    const c = document.createElement('div'); c.className = 'rec';
-    const t = document.createElement('b'); t.textContent = 'Recuadro ' + (i + 1);
-    c.appendChild(t);
-    c.appendChild(rango('Tamaño del texto', 50, 200, r.tam || 100, v => r.tam = v));
-    c.appendChild(rango('Ancho (0 = automático)', 0, 600, r.w || 0, v => r.w = v));
-    c.appendChild(rango('Alto (0 = automático)', 0, 200, r.h || 0, v => r.h = v));
-    c.appendChild(rango('Esquinas (0 = cuadradas)', 0, 40, r.radio || 0, v => r.radio = v));
-    const fila = document.createElement('div'); fila.className = 'recfila';
-    fila.append(selectOpc(FUENTES_OPC, r.fuente || 'sistema', v => r.fuente = v),
-                selectOpc(GROSORES_OPC, r.grosor || '700', v => r.grosor = v),
-                selectOpc(ALIN_OPC, r.align || 'left', v => r.align = v));
-    c.appendChild(fila);
-    c.appendChild(moverCon('Mover recuadro', r, 'x', 'y'));
-    c.appendChild(moverCon('Mover texto', r, 'tx', 'ty'));
-    box.appendChild(c);
-  });
-  const sl = work.sello || (work.sello = defaultSello());
-  const sc = document.createElement('div'); sc.className = 'rec';
-  const tt = document.createElement('b'); tt.textContent = 'Sello de resultado (verde aprobado, rojo desaprobado)';
-  sc.appendChild(tt);
-  const fila2 = document.createElement('div'); fila2.className = 'recfila';
-  fila2.append(selectOpc(ESTILOS_SELLO, sl.estilo, v => sl.estilo = v),
-               selectOpc(FUENTES_OPC, sl.fuente, v => sl.fuente = v));
-  sc.appendChild(fila2);
-  sc.appendChild(rango('Tamaño', 50, 200, sl.tam || 100, v => sl.tam = v));
-  sc.appendChild(moverCon('Mover sello', sl, 'x', 'y'));
-  const vis = document.createElement('label');
-  const ck = document.createElement('input');
-  ck.type = 'checkbox'; ck.checked = sl.visible !== false;
-  ck.onchange = () => { sl.visible = ck.checked; schedule(); };
-  vis.append(ck, ' Mostrar sello');
-  sc.appendChild(vis);
-  box.appendChild(sc);
-}
-$('editarDiseno').onclick = () => {
-  const oculto = $('panelDiseno').classList.toggle('hidden');
-  $('editarDiseno').textContent = oculto ? 'Editar diseño' : 'Cerrar edición de diseño';
-  renderDiseno();
-};
-$('guardarDiseno').onclick = () => {
-  store.diseno = { recs: work.recs.map(r => ({ ...r })), sello: { ...work.sello } };
-  saveStore();
-  updateEstado('Diseño guardado: queda para los próximos certificados');
-};
+$('vistaBtn').onclick = () => aplicarVista(!$('vista').classList.contains('min'));
 
 // ---------- Arranque ----------
 function llenarLista(id, valores) {
@@ -3664,7 +3458,6 @@ function llenarLista(id, valores) {
 llenarLista('marcas', MARCAS);
 llenarLista('localidades', LOCALIDADES);
 $('eGrosor').value = store.estilo.grosor;
-$('eColor').value = store.estilo.color;
 $('eTamano').value = store.estilo.tamano;
 $('vFecha').value = isoDia(new Date());
 aplicarFuente(localStorage.getItem('qr-fuente') || 'sistema');
@@ -3672,6 +3465,7 @@ let temaInicial = localStorage.getItem('qr-tema');
 if (!temaInicial) temaInicial = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 aplicarTema(temaInicial);
 work = nuevoTrabajo();
+aplicarVista(localStorage.getItem('qr-vista') === '1');
 renderAll();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 
