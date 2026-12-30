@@ -125,7 +125,7 @@ nav.tabs button.on{color:var(--btn);background:var(--bg)}
 <details open><summary>Edición rápida</summary><div class="cont">
   <div class="row">
     <input type="color" id="barColor" value="#00aeef">
-    <input type="text" id="barText" placeholder="Texto de la barra (opcional)">
+    <input type="text" id="barText" placeholder="Texto de la barra (opcional)" disabled><button class="x" id="barLock" title="Bloquear / desbloquear">🔒</button>
   </div>
   <div class="card">
     <label for="mModo">Marca de agua: estilo</label>
@@ -172,6 +172,13 @@ nav.tabs button.on{color:var(--btn);background:var(--bg)}
     <button class="sec" id="verTexto">Ver texto del QR</button>
   </div>
   <div id="bloqueTexto" class="hidden"><textarea id="txtQR" readonly></textarea></div>
+  <label for="linkImg">Link de la imagen en Catbox</label>
+  <input type="text" id="linkImg" placeholder="https://files.catbox.moe/...">
+  <div class="btns">
+    <button class="sec" id="subirCat">Subir a Catbox ahora</button>
+    <button class="sec" id="copiarLink">Copiar link</button>
+  </div>
+  <label style="display:flex;gap:8px;align-items:center;color:var(--fg)"><input type="checkbox" id="autoCat" style="width:auto"> Subir a Catbox automáticamente al guardar</label>
 </div></details>
 
 <details><summary>Historial</summary><div class="cont">
@@ -2640,10 +2647,19 @@ function genCert() {
   do { c = 'CNI-QR ' + Math.floor(100000 + Math.random() * 900000); } while (usados.has(c));
   return c;
 }
+function fechasHoy(campos) {
+  const hoy = new Date();
+  const venc = new Date(hoy.getFullYear() + 1, hoy.getMonth(), hoy.getDate());
+  campos.forEach(c => {
+    if (claveNorm(c.label) === 'fecha de emision') c.value = fechaTxt(hoy);
+    if (claveNorm(c.label) === 'fecha de vencimiento') c.value = fechaTxt(venc);
+  });
+  return campos;
+}
 function nuevoTrabajo() {
   return {
     barColor: '#00AEEF', barText: 'TECNITRANS SAN JUAN SRL',
-    campos: RTO_CAMPOS.map(normalizeCampo),
+    campos: fechasHoy(RTO_CAMPOS.map(normalizeCampo)),
     img: null,
     cert: store.borradorCert || genCert(),
     reg: null, entryId: null,
@@ -2941,6 +2957,7 @@ function renderAll() {
   renderMarca();
   $('barColor').value = work.barColor;
   $('barText').value = work.barText;
+  $('linkImg').value = (work.entryId && (store.historial.find(h => h.id === work.entryId) || {}).link) || '';
   if (!work.entryId && store.borradorCert !== work.cert) { store.borradorCert = work.cert; saveStore(); }
   renderHistorial();
   updateEstado();
@@ -2974,9 +2991,15 @@ async function guardarInterno() {
     Object.assign(entry, snap);
   }
   work.entryId = entry.id;
+  const lk = $('linkImg').value.trim();
+  if (lk) entry.link = lk;
   const c = document.createElement('canvas');
   renderCard(c, 480);
   const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.7));
+  if ($('autoCat').checked && !(lk)) {
+    try { entry.link = await subirCatbox(blob); $('linkImg').value = entry.link; }
+    catch (e) { setMsg('No se pudo subir a Catbox. Guardé sin link.'); }
+  }
   entry.imagen = await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(blob); });
   let aviso = 'Guardado';
   if (!saveStore()) {
@@ -3095,17 +3118,29 @@ const ALIAS = {
   'resultado': 'RESULTADO'
 };
 function leerCarga(texto) {
+  const lineas = texto.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
   const datos = {};
   let localidad = '', provincia = '';
-  texto.split(/\r?\n/).forEach(linea => {
-    const i = linea.indexOf(':');
-    if (i < 0) return;
-    const k = claveNorm(linea.slice(0, i));
-    const v = linea.slice(i + 1).trim();
+  const asignar = (k, v) => {
     if (!v) return;
     if (k === 'localidad') localidad = v;
     else if (k === 'provincia') provincia = v;
     else if (ALIAS[k]) datos[ALIAS[k]] = v;
+  };
+  const esClave = k => !!ALIAS[k] || k === 'localidad' || k === 'provincia';
+  let pendiente = null;
+  lineas.forEach(linea => {
+    const i = linea.indexOf(':');
+    if (i >= 0) {
+      const k = claveNorm(linea.slice(0, i));
+      const v = linea.slice(i + 1).trim();
+      if (v) { asignar(k, v); pendiente = null; }
+      else pendiente = esClave(k) ? k : null;
+      return;
+    }
+    if (pendiente) { asignar(pendiente, linea); pendiente = null; return; }
+    const k = claveNorm(linea);
+    if (esClave(k)) pendiente = k;
   });
   if (!datos['DOMICILIO'] && (localidad || provincia)) {
     datos['DOMICILIO'] = localidad && provincia ? `${localidad} (${provincia})` : (localidad || provincia);
@@ -3148,6 +3183,7 @@ $('transferir').onclick = () => {
   let txt = n ? `Se llenaron ${n} campos. Lo que no vino en la lista quedó igual.` : 'No encontré ningún dato que coincida con los campos.';
   if (omitioRegistro) txt += ' El registro no se cambió porque este certificado ya estaba guardado.';
   $('cargaMsg').textContent = txt;
+  if (n) $('cargaTexto').value = '';
 };
 
 // ---------- Fecha de hoy ----------
@@ -3360,6 +3396,11 @@ $('duplicar').onclick = () => {
 $('agregar').onclick = () => { work.campos.push(normalizeCampo({ label: '' })); renderRows(); schedule(); };
 $('barColor').oninput = () => { work.barColor = $('barColor').value; schedule(); };
 $('barText').oninput = () => { work.barText = $('barText').value; schedule(); };
+$('barLock').onclick = () => {
+  const nuevo = !$('barText').disabled;
+  $('barText').disabled = nuevo;
+  $('barLock').textContent = nuevo ? '🔒' : '🔓';
+};
 $('file').onchange = e => {
   const f = e.target.files[0];
   if (!f) { work.img = null; schedule(); return; }
@@ -3441,6 +3482,37 @@ $('vWa').onblur = () => {
   const prev = [...store.ventas].reverse().find(v => soloDigitos(v.whatsapp) === d);
   if (prev) $('vCliente').value = prev.cliente;
 };
+
+// ---------- Catbox ----------
+async function subirCatbox(blob) {
+  const fd = new FormData();
+  fd.append('reqtype', 'fileupload');
+  fd.append('fileToUpload', blob, 'certificado.jpg');
+  const r = await fetch('https://catbox.moe/user/api.php', { method: 'POST', body: fd });
+  const t = (await r.text()).trim();
+  if (!r.ok || !/^https:\/\/files\.catbox\.moe\//.test(t)) throw new Error('sin link');
+  return t;
+}
+$('subirCat').onclick = async () => {
+  setMsg('Subiendo a Catbox...');
+  try {
+    const c = document.createElement('canvas');
+    renderCard(c, 600);
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.9));
+    $('linkImg').value = await subirCatbox(blob);
+    setMsg('Subida lista. Guardá el certificado para guardar el link.');
+  } catch (e) {
+    setMsg('La página no pudo subir directo a Catbox. Subila a mano en catbox.moe y pegá el link acá.');
+  }
+};
+$('copiarLink').onclick = async () => {
+  const t = $('linkImg').value.trim();
+  if (!t) { setMsg('No hay link para copiar.'); return; }
+  try { await navigator.clipboard.writeText(t); } catch (e) {}
+  setMsg('Link copiado.');
+};
+$('autoCat').checked = localStorage.getItem('qr-autocat') === '1';
+$('autoCat').onchange = e => { try { localStorage.setItem('qr-autocat', e.target.checked ? '1' : '0'); } catch (err) {} };
 
 // ---------- Vista previa fija ----------
 function aplicarVista(min) {
