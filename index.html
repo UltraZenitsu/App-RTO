@@ -10,6 +10,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Creador QR</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
 :root{--fuente-titulo:system-ui,-apple-system,sans-serif;box-sizing:border-box;color-scheme:light dark;--bg:#f6f7fb;--fg:#111;--mut:#667;--card:#fff;--btn:#2d7fd3;--btnfg:#fff;--line:#dfe3ec;--ok:#16a34a}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e0f12;--fg:#eee;--mut:#9aa;--card:#1a1c22;--btn:#4aa0ea;--btnfg:#001;--line:#2a2e38}}
@@ -89,7 +90,7 @@ nav.tabs button.on{color:var(--btn);background:var(--bg)}
 </style>
 </head>
 <body>
-<div class="top"><h1>Creador QR</h1><button class="sec" id="tema"></button></div>
+<div class="top"><h1>Creador QR <small id="version" style="font-size:12px;color:var(--mut)">v14</small></h1><button class="sec" id="tema"></button></div>
 
 <div id="sec-cert" class="screen">
 
@@ -101,7 +102,16 @@ nav.tabs button.on{color:var(--btn);background:var(--bg)}
     <button class="sec" id="nuevo">Nuevo</button>
     <button class="sec" id="duplicar">Duplicar como nuevo</button>
     <button class="sec" id="dlImg">Descargar imagen</button>
+    <button class="sec" id="copiar">Copiar texto</button>
   </div>
+  <label for="linkImg">Link de la imagen (Drive)</label>
+  <input type="text" id="linkImg" placeholder="https://files.catbox.moe/...">
+  <div class="btns">
+    <button class="sec" id="subirDrive">Subir a Drive ahora</button>
+    <button class="sec" id="copiarLink">Copiar link</button>
+  </div>
+  <label style="display:flex;gap:8px;align-items:center;color:var(--fg)"><input type="checkbox" id="autoDrive" style="width:auto"> Subir a Drive al guardar (conectar antes con "Subir a Drive ahora")</label>
+  <textarea id="txtQR" class="hidden"></textarea>
   <div id="msg"></div>
 </div>
 
@@ -144,8 +154,6 @@ nav.tabs button.on{color:var(--btn);background:var(--bg)}
     <label for="mOpac">Transparencia (más alto = más visible)</label>
     <input type="range" id="mOpac" min="1" max="60" value="14">
     <div class="btns">
-      <button class="sec" id="mFijar">Fijar esta marca</button>
-      <button class="sec" id="mQuitarFijada">Quitar marca fijada</button>
       <button class="peligro" id="mQuitar">Quitar marca</button>
     </div>
   </div>
@@ -166,20 +174,7 @@ nav.tabs button.on{color:var(--btn);background:var(--bg)}
   <input type="file" id="file" accept="image/*">
 </div></details>
 
-<details><summary>Salida</summary><div class="cont">
-  <div class="btns">
-    <button class="sec" id="copiar">Copiar texto del QR</button>
-    <button class="sec" id="verTexto">Ver texto del QR</button>
-  </div>
-  <div id="bloqueTexto" class="hidden"><textarea id="txtQR" readonly></textarea></div>
-  <label for="linkImg">Link de la imagen en Catbox</label>
-  <input type="text" id="linkImg" placeholder="https://files.catbox.moe/...">
-  <div class="btns">
-    <button class="sec" id="subirCat">Subir a Catbox ahora</button>
-    <button class="sec" id="copiarLink">Copiar link</button>
-  </div>
-  <label style="display:flex;gap:8px;align-items:center;color:var(--fg)"><input type="checkbox" id="autoCat" style="width:auto"> Subir a Catbox automáticamente al guardar</label>
-</div></details>
+
 
 <details><summary>Historial</summary><div class="cont">
   <input type="text" id="buscar" placeholder="Buscar por número, nombre, patente...">
@@ -2996,9 +2991,9 @@ async function guardarInterno() {
   const c = document.createElement('canvas');
   renderCard(c, 480);
   const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.7));
-  if ($('autoCat').checked && !(lk)) {
-    try { entry.link = await subirCatbox(blob); $('linkImg').value = entry.link; }
-    catch (e) { setMsg('No se pudo subir a Catbox. Guardé sin link.'); }
+  if ($('autoDrive').checked && !lk && driveConectado()) {
+    try { entry.link = await subirDrive(blob, driveToken); $('linkImg').value = entry.link; }
+    catch (e) { setMsg('No se pudo subir a Drive. Guardé sin link.'); }
   }
   entry.imagen = await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(blob); });
   let aviso = 'Guardado';
@@ -3414,12 +3409,6 @@ $('mModo').onchange = e => setMarca({ modo: e.target.value });
 $('mGiro').oninput = e => setMarca({ giro: +e.target.value });
 $('mOpac').oninput = e => setMarca({ opac: +e.target.value });
 $('mQuitar').onclick = () => { work.marca = null; renderMarca(); schedule(); };
-$('mFijar').onclick = () => {
-  store.marcaFija = work.marca ? clone(work.marca) : null;
-  saveStore();
-  updateEstado(store.marcaFija ? 'Marca fijada para próximos certificados' : 'No hay marca para fijar');
-};
-$('mQuitarFijada').onclick = () => { store.marcaFija = null; saveStore(); updateEstado('Marca fijada quitada'); };
 $('eGrosor').onchange = e => { store.estilo.grosor = e.target.value; saveStore(); schedule(); };
 $('eTamano').onchange = e => { store.estilo.tamano = +e.target.value; saveStore(); schedule(); };
 $('dlImg').onclick = async () => {
@@ -3438,10 +3427,6 @@ $('copiar').onclick = async () => {
   catch (e) { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
   setMsg('Texto copiado.');
   incUso();
-};
-$('verTexto').onclick = () => {
-  const oculto = $('bloqueTexto').classList.toggle('hidden');
-  $('verTexto').textContent = oculto ? 'Ver texto del QR' : 'Ocultar texto del QR';
 };
 $('buscar').oninput = () => renderHistorial();
 $('anterior').onclick = () => navegar(-1);
@@ -3483,26 +3468,62 @@ $('vWa').onblur = () => {
   if (prev) $('vCliente').value = prev.cliente;
 };
 
-// ---------- Catbox ----------
-async function subirCatbox(blob) {
-  const fd = new FormData();
-  fd.append('reqtype', 'fileupload');
-  fd.append('fileToUpload', blob, 'certificado.jpg');
-  const r = await fetch('https://catbox.moe/user/api.php', { method: 'POST', body: fd });
-  const t = (await r.text()).trim();
-  if (!r.ok || !/^https:\/\/files\.catbox\.moe\//.test(t)) throw new Error('sin link');
-  return t;
+// ---------- Google Drive ----------
+const DRIVE_CLIENT_ID = '171077315065-jo2c3jhjr9gps2ejd2902gbf7c7a48im.apps.googleusercontent.com';
+let driveToken = null, driveVence = 0, driveCliente = null, driveResolver = null, driveRechazo = null;
+function driveConectado() { return !!driveToken && Date.now() < driveVence; }
+function conectarDrive() {
+  return new Promise((resolve, reject) => {
+    if (driveConectado()) return resolve(driveToken);
+    if (!window.google || !google.accounts || !google.accounts.oauth2) {
+      return reject(new Error('no cargó Google; revisá la conexión o probá con Chrome'));
+    }
+    driveResolver = resolve; driveRechazo = reject;
+    if (!driveCliente) {
+      driveCliente = google.accounts.oauth2.initTokenClient({
+        client_id: DRIVE_CLIENT_ID,
+        scope: 'https://www.googleapis.com/auth/drive.file',
+        callback: r => {
+          if (r.error) return driveRechazo && driveRechazo(new Error(r.error));
+          driveToken = r.access_token;
+          driveVence = Date.now() + (Number(r.expires_in) - 60) * 1000;
+          driveResolver && driveResolver(driveToken);
+        },
+        error_callback: e => driveRechazo && driveRechazo(new Error(e.type || 'cancelado'))
+      });
+    }
+    driveCliente.requestAccessToken({ prompt: '' });
+  });
 }
-$('subirCat').onclick = async () => {
-  setMsg('Subiendo a Catbox...');
+async function subirDrive(blob, token) {
+  const form = new FormData();
+  form.append('metadata', new Blob([JSON.stringify({ name: work.cert + '.jpg', mimeType: 'image/jpeg' })], { type: 'application/json' }));
+  form.append('file', blob);
+  const r = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id', {
+    method: 'POST', headers: { Authorization: 'Bearer ' + token }, body: form
+  });
+  if (!r.ok) throw new Error('subida ' + r.status);
+  const { id } = await r.json();
+  const p = await fetch(`https://www.googleapis.com/drive/v3/files/${id}/permissions`, {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ role: 'reader', type: 'anyone' })
+  });
+  if (!p.ok) throw new Error('permiso ' + p.status);
+  return `https://drive.google.com/uc?export=view&id=${id}`;
+}
+$('subirDrive').onclick = async () => {
+  setMsg('Conectando con Drive...');
   try {
+    const token = await conectarDrive();
+    setMsg('Subiendo la imagen...');
     const c = document.createElement('canvas');
     renderCard(c, 600);
     const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.9));
-    $('linkImg').value = await subirCatbox(blob);
-    setMsg('Subida lista. Guardá el certificado para guardar el link.');
+    $('linkImg').value = await subirDrive(blob, token);
+    setMsg('Listo: imagen en Drive. Guardá el certificado para guardar el link.');
   } catch (e) {
-    setMsg('La página no pudo subir directo a Catbox. Subila a mano en catbox.moe y pegá el link acá.');
+    setMsg('No se pudo subir a Drive: ' + e.message + '.');
   }
 };
 $('copiarLink').onclick = async () => {
@@ -3511,8 +3532,8 @@ $('copiarLink').onclick = async () => {
   try { await navigator.clipboard.writeText(t); } catch (e) {}
   setMsg('Link copiado.');
 };
-$('autoCat').checked = localStorage.getItem('qr-autocat') === '1';
-$('autoCat').onchange = e => { try { localStorage.setItem('qr-autocat', e.target.checked ? '1' : '0'); } catch (err) {} };
+$('autoDrive').checked = localStorage.getItem('qr-autodrive') === '1';
+$('autoDrive').onchange = e => { try { localStorage.setItem('qr-autodrive', e.target.checked ? '1' : '0'); } catch (err) {} };
 
 // ---------- Vista previa fija ----------
 function aplicarVista(min) {
